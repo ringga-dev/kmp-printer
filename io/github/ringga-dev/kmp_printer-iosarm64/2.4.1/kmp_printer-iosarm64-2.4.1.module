@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer/2.4.1/kmp_printer-2.4.1.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer",
+    "version": "2.4.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-datetime",
+          "version": {
+            "requires": "0.7.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "printer-iosArm64Main-2.4.1.klib",
+          "url": "kmp_printer-iosarm64-2.4.1.klib",
+          "size": 533558,
+          "sha512": "1aca9d8c8509a1c8780e3a0d6951018cc2fa96d1118e02ac4401e41f6146963ec0f31a3e0b886dbe5db21430a76968d36f32416b6925449ec8e3e533f3b0a167",
+          "sha256": "971598875fd86c8ef191937ba3bc6215ae3fe9df53500360b73d5e050058dfbd",
+          "sha1": "c7bc8a84e6277390ee128ca611cac0825dbf5689",
+          "md5": "efe3bc350eb68b9b14008975eeb008dc"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-iosarm64-2.4.1-sources.jar",
+          "url": "kmp_printer-iosarm64-2.4.1-sources.jar",
+          "size": 186575,
+          "sha512": "63c84694c18c9640fcd6b12a412bc39095ab865b49fa23cc235867333ce7a918f5878c054c59fd0d8e6714141a789ef58c7eb0351dc0d1946614b7bc927a6360",
+          "sha256": "398c9c2e3064e37e784910356f1c7f53ffd4a086ec97ffe6d7a26a78ad8e30fc",
+          "sha1": "04a2e04d0c2de1b24717549283fa4a0de8a7d478",
+          "md5": "4a19259c66e49762261306138c79bfbf"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-datetime",
+          "version": {
+            "requires": "0.7.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-iosarm64-2.4.1-metadata.jar",
+          "url": "kmp_printer-iosarm64-2.4.1-metadata.jar",
+          "size": 7190,
+          "sha512": "71c9c7df4afcba8b5bb607eb779c7b5237a36a9c1ba9a5f4c785dad1f2e657dec2d1dd5e56f5966ba8513e0f356a2a2e2da6319668cfe44295687a7e147af46e",
+          "sha256": "ff36c42e875cd817c27a3816ffc649c601c5e26b08eab737b1a12cf800e9a5ef",
+          "sha1": "93ad1277a97bf7f22eba8eb2d5dca446036ebb08",
+          "md5": "cfd4a940140e498960949f85d809baf1"
+        }
+      ]
+    }
+  ]
+}
