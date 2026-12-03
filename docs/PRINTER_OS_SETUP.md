@@ -74,8 +74,8 @@ sudo rfcomm bind /dev/rfcomm0 AA:BB:CC:DD:EE:FF
 ## JVM BLE
 
 - Linux uses BlueZ `bluetoothctl` GATT write support.
-- Windows uses the WinRT helper source in `printer/native/ble-bridge/windows`.
-- macOS uses the CoreBluetooth helper source in `printer/native/ble-bridge/macos`.
+- Windows uses the WinRT helper source in `tools/ble-bridge/windows`.
+- macOS uses the CoreBluetooth helper source in `tools/ble-bridge/macos`.
 - Build and place helper binaries on `PATH`, or set `PrinterConfig.bleBridgeCommand`.
 
 ## Status Query
@@ -94,7 +94,7 @@ The JVM integration test is opt-in through environment variables:
 PRINTER_IT_TYPE=NETWORK
 PRINTER_IT_ADDRESS=192.168.1.50
 PRINTER_IT_PORT=9100
-./gradlew :printer:jvmTest
+./gradlew :printer:esc_pos:jvmTest
 ```
 
 Bluetooth Classic Linux with MAC auto-bind:
@@ -103,7 +103,7 @@ Bluetooth Classic Linux with MAC auto-bind:
 PRINTER_IT_TYPE=BLUETOOTH
 PRINTER_IT_ADDRESS=AA:BB:CC:DD:EE:FF
 PRINTER_IT_RFCOMM=/dev/rfcomm0
-./gradlew :printer:jvmTest
+./gradlew :printer:esc_pos:jvmTest
 ```
 
 Useful variables:

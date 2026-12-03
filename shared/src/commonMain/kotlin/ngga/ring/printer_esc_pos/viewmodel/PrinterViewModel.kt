@@ -6,8 +6,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ngga.ring.printer.KmpPrinter
+import ngga.ring.printer.newCommandBuilder
+import ngga.ring.printer.printTestPage
+import ngga.ring.printer.receiptService
 import ngga.ring.printer.util.preview.PreviewBlock
 import ngga.ring.printer.util.preview.PreviewResult
+import ngga.ring.printer.util.preview.from
 import ngga.ring.printer.util.ConnectionState
 import ngga.ring.printer.util.platform.ESCPosImageHelper
 import ngga.ring.printer.util.escpos.ESCPosConfig

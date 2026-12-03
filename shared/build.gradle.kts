@@ -47,8 +47,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
         }
         commonMain.dependencies {
-            implementation(project(":printer"))
-            implementation(project(":printer-ui"))
+            implementation(project(":printer:umbrella"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

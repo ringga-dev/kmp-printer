@@ -12,7 +12,7 @@ The integration test is opt-in and skipped unless environment variables are set.
 PRINTER_IT_TYPE=NETWORK
 PRINTER_IT_ADDRESS=192.168.1.50
 PRINTER_IT_PORT=9100
-./gradlew :printer:jvmTest
+./gradlew :printer:esc_pos:jvmTest
 ```
 
 ## Bluetooth Classic Linux
@@ -21,7 +21,7 @@ PRINTER_IT_PORT=9100
 PRINTER_IT_TYPE=BLUETOOTH
 PRINTER_IT_ADDRESS=AA:BB:CC:DD:EE:FF
 PRINTER_IT_RFCOMM=/dev/rfcomm0
-./gradlew :printer:jvmTest
+./gradlew :printer:esc_pos:jvmTest
 ```
 
 ## Variables

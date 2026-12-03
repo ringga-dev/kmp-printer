@@ -36,6 +36,22 @@ tasks.register("syncDocumentationVersion") {
                     "io.github.ringga-dev:kmp_printer:$version"
                 )
                 .replace(
+                    Regex("""io\.github\.ringga-dev:kmp_printer-core:[^")`\s]+"""),
+                    "io.github.ringga-dev:kmp_printer-core:$version"
+                )
+                .replace(
+                    Regex("""io\.github\.ringga-dev:kmp_printer-esc_pos:[^")`\s]+"""),
+                    "io.github.ringga-dev:kmp_printer-esc_pos:$version"
+                )
+                .replace(
+                    Regex("""io\.github\.ringga-dev:kmp_printer-cpcl:[^")`\s]+"""),
+                    "io.github.ringga-dev:kmp_printer-cpcl:$version"
+                )
+                .replace(
+                    Regex("""io\.github\.ringga-dev:kmp_printer-starprnt:[^")`\s]+"""),
+                    "io.github.ringga-dev:kmp_printer-starprnt:$version"
+                )
+                .replace(
                     Regex("""io\.github\.ringga-dev:kmp_printer-ui:[^")`\s]+"""),
                     "io.github.ringga-dev:kmp_printer-ui:$version"
                 )

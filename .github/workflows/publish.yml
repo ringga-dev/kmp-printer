@@ -45,23 +45,23 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run JVM tests
-        run: ./gradlew :printer:jvmTest :printer-ui:jvmTest --no-daemon
+        run: ./gradlew :printer:core:jvmTest :printer:esc_pos:jvmTest :printer:cpcl:jvmTest :printer:starprnt:jvmTest :printer:ui:jvmTest :printer:umbrella:jvmTest --no-daemon
 
       - name: Compile KMP targets
-        run: ./gradlew :printer:compileKotlinMetadata :printer:compileKotlinJs :printer:compileKotlinWasmJs :printer-ui:compileKotlinMetadata :printer-ui:compileKotlinJs :printer-ui:compileKotlinWasmJs --no-daemon
+        run: ./gradlew :printer:core:compileKotlinMetadata :printer:core:compileKotlinJs :printer:core:compileKotlinWasmJs :printer:esc_pos:compileKotlinMetadata :printer:esc_pos:compileKotlinJs :printer:esc_pos:compileKotlinWasmJs :printer:cpcl:compileKotlinMetadata :printer:cpcl:compileKotlinJs :printer:cpcl:compileKotlinWasmJs :printer:starprnt:compileKotlinMetadata :printer:starprnt:compileKotlinJs :printer:starprnt:compileKotlinWasmJs :printer:ui:compileKotlinMetadata :printer:ui:compileKotlinJs :printer:ui:compileKotlinWasmJs :printer:umbrella:compileKotlinMetadata :printer:umbrella:compileKotlinJs :printer:umbrella:compileKotlinWasmJs --no-daemon
 
       - name: Compile Android target
-        run: ./gradlew :printer:compileDebugKotlinAndroid :printer-ui:compileDebugKotlinAndroid --no-daemon
+        run: ./gradlew :printer:core:compileDebugKotlinAndroid :printer:esc_pos:compileDebugKotlinAndroid :printer:cpcl:compileDebugKotlinAndroid :printer:starprnt:compileDebugKotlinAndroid :printer:ui:compileDebugKotlinAndroid :printer:umbrella:compileDebugKotlinAndroid --no-daemon
 
       - name: Run Android unit tests
-        run: ./gradlew :printer:testDebugUnitTest :printer-ui:testDebugUnitTest --no-daemon
+        run: ./gradlew :printer:core:testDebugUnitTest :printer:esc_pos:testDebugUnitTest :printer:cpcl:testDebugUnitTest :printer:starprnt:testDebugUnitTest :printer:ui:testDebugUnitTest :printer:umbrella:testDebugUnitTest --no-daemon
 
       - name: Run JS browser tests
         uses: browser-actions/setup-chrome@v1
         with:
           chrome-version: stable
       - name: Run JS & WasmJS tests in Chrome headless
-        run: ./gradlew :printer:jsBrowserTest :printer:wasmJsBrowserTest --no-daemon
+        run: ./gradlew :printer:core:jsBrowserTest :printer:esc_pos:jsBrowserTest :printer:cpcl:jsBrowserTest :printer:starprnt:jsBrowserTest :printer:umbrella:jsBrowserTest :printer:core:wasmJsBrowserTest :printer:esc_pos:wasmJsBrowserTest :printer:cpcl:wasmJsBrowserTest :printer:starprnt:wasmJsBrowserTest :printer:umbrella:wasmJsBrowserTest --no-daemon
 
       - name: Compile sample app module
         run: ./gradlew :shared:compileKotlinJvm :shared:compileKotlinJs :shared:compileDebugKotlinAndroid --no-daemon
@@ -125,15 +125,19 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build AARs
-        run: ./gradlew :printer:assembleRelease :printer-ui:assembleRelease --no-daemon
+        run: ./gradlew :printer:core:assembleRelease :printer:esc_pos:assembleRelease :printer:cpcl:assembleRelease :printer:starprnt:assembleRelease :printer:ui:assembleRelease :printer:umbrella:assembleRelease --no-daemon
 
       - name: Upload AARs
         uses: actions/upload-artifact@v4
         with:
           name: kmp_printer-aar
           path: |
-            printer/build/outputs/aar/kmp_printer-release.aar
-            printer-ui/build/outputs/aar/kmp_printer-ui-release.aar
+            printer/umbrella/build/outputs/aar/kmp_printer-release.aar
+            printer/core/build/outputs/aar/kmp_printer-core-release.aar
+            printer/esc_pos/build/outputs/aar/kmp_printer-esc_pos-release.aar
+            printer/cpcl/build/outputs/aar/kmp_printer-cpcl-release.aar
+            printer/starprnt/build/outputs/aar/kmp_printer-starprnt-release.aar
+            printer/ui/build/outputs/aar/kmp_printer-ui-release.aar
           if-no-files-found: error
 
   build-ios:
@@ -158,26 +162,38 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build XCFrameworks
-        run: ./gradlew :printer:assembleKmpPrinterReleaseXCFramework :printer-ui:assembleKmpPrinterUiReleaseXCFramework --no-daemon
+        run: ./gradlew :printer:core:assembleKmpPrinterCoreReleaseXCFramework :printer:esc_pos:assembleKmpPrinterEscPosReleaseXCFramework :printer:cpcl:assembleKmpPrinterCpclReleaseXCFramework :printer:starprnt:assembleKmpPrinterStarPrntReleaseXCFramework :printer:ui:assembleKmpPrinterUiReleaseXCFramework :printer:umbrella:assembleKmpPrinterReleaseXCFramework --no-daemon
 
       - name: Run iOS simulator tests
-        run: ./gradlew :printer:iosSimulatorArm64Test --no-daemon
+        run: ./gradlew :printer:core:iosSimulatorArm64Test :printer:esc_pos:iosSimulatorArm64Test :printer:cpcl:iosSimulatorArm64Test :printer:starprnt:iosSimulatorArm64Test :printer:umbrella:iosSimulatorArm64Test --no-daemon
 
       - name: Zip XCFrameworks
         shell: bash
         run: |
-          cd printer/build/XCFrameworks/release
-          zip -r ../../../KmpPrinter.xcframework.zip KmpPrinter.xcframework
-          cd ../../../../printer-ui/build/XCFrameworks/release
-          zip -r ../../../KmpPrinterUi.xcframework.zip KmpPrinterUi.xcframework
+          for pair in \
+            "umbrella:KmpPrinter" \
+            "core:KmpPrinterCore" \
+            "esc_pos:KmpPrinterEscPos" \
+            "cpcl:KmpPrinterCpcl" \
+            "starprnt:KmpPrinterStarPrnt" \
+            "ui:KmpPrinterUi"
+          do
+            mod="${pair%%:*}"
+            fw="${pair##*:}"
+            (cd "printer/${mod}/build/XCFrameworks/release" && zip -r "../../../${fw}.xcframework.zip" "${fw}.xcframework")
+          done
 
       - name: Upload XCFrameworks
         uses: actions/upload-artifact@v4
         with:
           name: kmp_printer-xcframework
           path: |
-            printer/KmpPrinter.xcframework.zip
-            printer-ui/KmpPrinterUi.xcframework.zip
+            printer/umbrella/KmpPrinter.xcframework.zip
+            printer/core/KmpPrinterCore.xcframework.zip
+            printer/esc_pos/KmpPrinterEscPos.xcframework.zip
+            printer/cpcl/KmpPrinterCpcl.xcframework.zip
+            printer/starprnt/KmpPrinterStarPrnt.xcframework.zip
+            printer/ui/KmpPrinterUi.xcframework.zip
           if-no-files-found: error
 
   build-jvm:
@@ -202,15 +218,19 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build JVM Jars
-        run: ./gradlew :printer:jvmJar :printer-ui:jvmJar --no-daemon
+        run: ./gradlew :printer:core:jvmJar :printer:esc_pos:jvmJar :printer:cpcl:jvmJar :printer:starprnt:jvmJar :printer:ui:jvmJar :printer:umbrella:jvmJar --no-daemon
 
       - name: Upload JVM Jars
         uses: actions/upload-artifact@v4
         with:
           name: kmp_printer-jvm
           path: |
-            printer/build/libs/kmp_printer-jvm-*.jar
-            printer-ui/build/libs/kmp_printer-ui-jvm-*.jar
+            printer/umbrella/build/libs/kmp_printer-jvm-*.jar
+            printer/core/build/libs/kmp_printer-core-jvm-*.jar
+            printer/esc_pos/build/libs/kmp_printer-esc_pos-jvm-*.jar
+            printer/cpcl/build/libs/kmp_printer-cpcl-jvm-*.jar
+            printer/starprnt/build/libs/kmp_printer-starprnt-jvm-*.jar
+            printer/ui/build/libs/kmp_printer-ui-jvm-*.jar
           if-no-files-found: error
 
   deploy-github-maven:
@@ -244,10 +264,18 @@ jobs:
           GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
           GPG_PASSWORD: ${{ secrets.GPG_PASSWORD }}
         run: |
-          ./gradlew :printer:publishAllPublicationsToLocalRepoRepository :printer-ui:publishAllPublicationsToLocalRepoRepository --no-daemon
+          ./gradlew \
+            :printer:core:publishAllPublicationsToLocalRepoRepository \
+            :printer:esc_pos:publishAllPublicationsToLocalRepoRepository \
+            :printer:cpcl:publishAllPublicationsToLocalRepoRepository \
+            :printer:starprnt:publishAllPublicationsToLocalRepoRepository \
+            :printer:ui:publishAllPublicationsToLocalRepoRepository \
+            :printer:umbrella:publishAllPublicationsToLocalRepoRepository \
+            --no-daemon
           mkdir -p build/unified-repo
-          cp -r printer/build/repo/* build/unified-repo/ || true
-          cp -r printer-ui/build/repo/* build/unified-repo/ || true
+          for mod in core esc_pos cpcl starprnt ui umbrella; do
+            cp -r "printer/${mod}/build/repo/"* build/unified-repo/ || true
+          done
 
       - name: Create Sonatype bundle
         shell: bash
@@ -335,17 +363,20 @@ jobs:
             release_artifacts/kmp_printer-jvm/**/*
             release_artifacts/sonatype-central-bundle/**/*
           body: |
-            ## KmpPrinter & KmpPrinterUi v${{ needs.setup.outputs.lib_version }}
+            ## KmpPrinter v${{ needs.setup.outputs.lib_version }}
 
-            Kotlin Multiplatform ESC/POS & TSPL thermal printing library and Compose Multiplatform UI components for Android, iOS, JVM/Desktop, and Web.
+            Kotlin Multiplatform thermal printing library (ESC/POS, TSPL, CPCL, StarPRNT) and Compose Multiplatform UI components for Android, iOS, JVM/Desktop, and Web.
 
             ### 📦 Maven Central
 
             ```kotlin
-            // Core Engine
+            // All-in-one Umbrella (includes ESC/POS, TSPL, CPCL, StarPRNT, and UI)
             implementation("io.github.ringga-dev:kmp_printer:${{ needs.setup.outputs.lib_version }}")
 
-            // Compose Multiplatform UI Components
+            // Or install individual modules (each pulls kmp_printer-core automatically)
+            implementation("io.github.ringga-dev:kmp_printer-esc_pos:${{ needs.setup.outputs.lib_version }}")
+            implementation("io.github.ringga-dev:kmp_printer-cpcl:${{ needs.setup.outputs.lib_version }}")
+            implementation("io.github.ringga-dev:kmp_printer-starprnt:${{ needs.setup.outputs.lib_version }}")
             implementation("io.github.ringga-dev:kmp_printer-ui:${{ needs.setup.outputs.lib_version }}")
             ```
 
@@ -357,7 +388,7 @@ jobs:
             }
             dependencies {
                 implementation("io.github.ringga-dev:kmp_printer:${{ needs.setup.outputs.lib_version }}")
-                implementation("io.github.ringga-dev:kmp_printer-ui:${{ needs.setup.outputs.lib_version }}")
+                // Or pick specific modules: kmp_printer-esc_pos, kmp_printer-cpcl, kmp_printer-starprnt, kmp_printer-ui
             }
             ```
           draft: false

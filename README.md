@@ -64,29 +64,34 @@ dependencyResolutionManagement {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            // Core Engine
+            // Option A — All-in-one Umbrella (ESC/POS, TSPL, CPCL, StarPRNT + Compose UI)
             implementation("io.github.ringga-dev:kmp_printer:2.4.2")
-            
-            // Optional: Compose Multiplatform UI Components (Adaptive & Zero-Bloat)
-            implementation("io.github.ringga-dev:kmp_printer-ui:2.4.2")
+
+            // Option B — Modular installation (each pulls kmp_printer-core automatically)
+            implementation("io.github.ringga-dev:kmp_printer-esc_pos:2.4.2")   // ESC/POS & TSPL receipt/label
+            implementation("io.github.ringga-dev:kmp_printer-cpcl:2.4.2")      // CPCL mobile label / expedition
+            implementation("io.github.ringga-dev:kmp_printer-starprnt:2.4.2")  // Star Micronics POS
+            implementation("io.github.ringga-dev:kmp_printer-ui:2.4.2")        // Compose Multiplatform UI only
         }
     }
 }
 ```
 
+> **Supported Printer Catalogs:** Every protocol module ships a built-in brand & model catalog (`EscPosSupportedPrinters`, `TsplSupportedPrinters`, `CpclSupportedPrinters`, `StarPrntSupportedPrinters`), or query all bundled models via `KmpPrinterCatalog` in `:printer:umbrella`.
+
 > **Maven users:**
 > ```xml
-> <!-- Core Engine -->
+> <!-- All-in-one Umbrella -->
 > <dependency>
 >     <groupId>io.github.ringga-dev</groupId>
 >     <artifactId>kmp_printer</artifactId>
 >     <version>2.4.2</version>
 > </dependency>
 >
-> <!-- UI Components -->
+> <!-- Or install standalone submodules (esc_pos / cpcl / starprnt / ui) -->
 > <dependency>
 >     <groupId>io.github.ringga-dev</groupId>
->     <artifactId>kmp_printer-ui</artifactId>
+>     <artifactId>kmp_printer-esc_pos</artifactId>
 >     <version>2.4.2</version>
 > </dependency>
 > ```
@@ -343,13 +348,13 @@ web belum (browser tidak punya rasterizer PDF bawaan — `printPdf` mengembalika
 # Build all platforms
 ./gradlew build
 
-# Run JVM tests
-./gradlew :printer:jvmTest
+# Run JVM tests across all printer modules
+./gradlew :printer:core:jvmTest :printer:esc_pos:jvmTest :printer:cpcl:jvmTest :printer:starprnt:jvmTest :printer:ui:jvmTest :printer:umbrella:jvmTest
 
 # Compile specific targets
-./gradlew :printer:compileKotlinMetadata
-./gradlew :printer:compileKotlinJs
-./gradlew :printer:compileDebugKotlinAndroid
+./gradlew :printer:core:compileKotlinMetadata
+./gradlew :printer:esc_pos:compileKotlinJs
+./gradlew :printer:umbrella:compileDebugKotlinAndroid
 
 # Update version in docs after changing LIB_VERSION in gradle.properties
 ./gradlew syncDocumentationVersion
@@ -361,19 +366,17 @@ web belum (browser tidak punya rasterizer PDF bawaan — `printPdf` mengembalika
 
 ```
 printer/
-├── src/
-│   ├── commonMain/        # Shared platform-independent logic
-│   │   ├── model/         # Printer models, configs, enums
-│   │   ├── manager/       # Connection management, discovery
-│   │   ├── usecase/       # Print, discover, diagnose
-│   │   └── util/          # ESC/POS commands, rendering, preview
-│   ├── androidMain/       # Android BLE, USB, Network, Bluetooth
-│   ├── iosMain/           # iOS BLE, Network
-│   ├── jvmMain/           # Desktop USB, Serial, Network, BlueZ
-│   ├── jsMain/            # Web Bluetooth, USB
-├── androidApp/            # Android sample app
-├── desktopApp/            # JVM Desktop sample app
-└── iosApp/                # iOS sample app
+├── core/                  # :printer:core — transports, KmpPrinter, session, models, catalog contracts
+├── esc_pos/               # :printer:esc_pos — ESC/POS, TSPL, templates, virtual/PDF/SVG renderers + catalog
+├── cpcl/                  # :printer:cpcl — CPCL mobile label/waybill builder + catalog
+├── starprnt/              # :printer:starprnt — StarPRNT / Star Line POS builder + catalog
+├── ui/                    # :printer:ui — Compose Multiplatform printer UI components
+└── umbrella/              # :printer:umbrella (kmp_printer) — all-in-one bundle + KmpPrinterCatalog
+tools/
+└── ble-bridge/            # Optional Windows (C# WinRT) & macOS (Swift CoreBluetooth) JVM BLE helpers
+androidApp/                # Android sample app
+desktopApp/                # JVM Desktop sample app
+iosApp/                    # iOS sample app
 ```
 
 ---

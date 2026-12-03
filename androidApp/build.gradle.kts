@@ -51,6 +51,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
-    implementation(project(":printer"))
+    implementation(project(":printer:umbrella"))
     debugImplementation(libs.compose.uiTooling)
 }

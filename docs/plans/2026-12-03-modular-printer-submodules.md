@@ -13,7 +13,7 @@
 ## Peta Modul, Koordinat Maven & Cara Instalasi
 
 ```text
-                    :printer  (io.github.ringga-dev:kmp_printer — Umbrella / All-in-One)
+                    :printer:umbrella  (io.github.ringga-dev:kmp_printer — Umbrella / All-in-One)
          ┌──────────────┼──────────────┬──────────────┐
          ▼              ▼              ▼              ▼
   :printer:esc_pos  :printer:cpcl  :printer:starprnt  :printer:ui
@@ -23,7 +23,7 @@
                                        │ api(...)
                                        ▼
                                 :printer:core
-                           (kmp_printer-core)
+                            (kmp_printer-core)
 ```
 
 | Gradle Module | Direktori | Maven Artifact (Root) | Isi & Tanggung Jawab |
@@ -33,7 +33,7 @@
 | `:printer:cpcl` | `printer/cpcl/` | `kmp_printer-cpcl` | `CpclCommandBuilder`, `CpclBarcode`, bitmap/QR/box/line CPCL, extension `KmpPrinter.printCpcl(...)` & `PrinterSession.printCpcl(...)`, + **`CpclSupportedPrinters`** |
 | `:printer:starprnt` | `printer/starprnt/` | `kmp_printer-starprnt` | `StarPrntCommandBuilder`, Star Line / Raster commands, extension `KmpPrinter.printStarPrnt(...)` & `PrinterSession.printStarPrnt(...)`, + **`StarPrntSupportedPrinters`** |
 | `:printer:ui` | `printer/ui/` | `kmp_printer-ui` | Compose Multiplatform UI (`PrinterDiscoverySheet`, `PrinterDeviceCard`, `PrinterStatusBadge`, `ThermalReceiptPreview`, `ReceiptPaperTheme`) — pindah dari `:printer-ui` |
-| `:printer` | `printer/` | `kmp_printer` | **Umbrella all-in-one**: mengekspos `api` ke `:printer:core`, `:printer:esc_pos`, `:printer:cpcl`, `:printer:starprnt`, dan `:printer:ui`, plus aggregator **`KmpPrinterCatalog`** |
+| `:printer:umbrella` | `printer/umbrella/` | `kmp_printer` | **Umbrella all-in-one**: mengekspos `api` ke `:printer:core`, `:printer:esc_pos`, `:printer:cpcl`, `:printer:starprnt`, dan `:printer:ui`, plus aggregator **`KmpPrinterCatalog`** |
 
 ### Contoh Instalasi oleh Consumer
 ```kotlin
@@ -230,25 +230,25 @@ Expected: `BUILD SUCCESSFUL`
 
 ---
 
-### Task 5: Migrasi `:printer-ui` → `:printer:ui` & Jadikan `:printer` Modul Umbrella
+### Task 5: Migrasi `:printer-ui` → `:printer:ui` & Pindahkan Umbrella ke `:printer:umbrella`
 
 **Files:**
 - Move: `printer-ui/` → `printer/ui/` (ubah dependency ke `api(project(":printer:core"))`)
-- Modify: `printer/build.gradle.kts` (ekspose `api` ke `:printer:core`, `:printer:esc_pos`, `:printer:cpcl`, `:printer:starprnt`, `:printer:ui` — dan aktifkan plugin Compose karena membawa `:printer:ui`)
-- Create: `printer/src/commonMain/kotlin/ngga/ring/printer/KmpPrinterCatalog.kt` *(menggabungkan semua `PrinterCatalog`)*
-- Modify: `settings.gradle.kts`, `shared/build.gradle.kts`
+- Create: `printer/umbrella/build.gradle.kts` & `printer/umbrella/src/commonMain/kotlin/ngga/ring/printer/KmpPrinterCatalog.kt`
+- Move: `printer/native/ble-bridge` → `tools/ble-bridge/` (`printer/` bersih tanpa `printer/src` maupun `printer/build.gradle.kts`)
+- Modify: `settings.gradle.kts`, `shared/build.gradle.kts`, `androidApp/build.gradle.kts`
 - Modify: `.github/workflows/ci.yml`, `.github/workflows/publish.yml`, `build.gradle.kts` (`syncDocumentationVersion`), `README.md`
 
 **Step 1: Verifikasi build & publikasi lokal semua 6 artefak (`kmp_printer`, `kmp_printer-core`, `kmp_printer-esc_pos`, `kmp_printer-cpcl`, `kmp_printer-starprnt`, `kmp_printer-ui`)**
 Run:
 ```powershell
-.\gradlew.bat :printer:core:jvmTest :printer:esc_pos:jvmTest :printer:cpcl:jvmTest :printer:starprnt:jvmTest :printer:ui:jvmTest `
+.\gradlew.bat :printer:core:jvmTest :printer:esc_pos:jvmTest :printer:cpcl:jvmTest :printer:starprnt:jvmTest :printer:ui:jvmTest :printer:umbrella:jvmTest `
   :printer:core:publishAllPublicationsToLocalRepoRepository `
   :printer:esc_pos:publishAllPublicationsToLocalRepoRepository `
   :printer:cpcl:publishAllPublicationsToLocalRepoRepository `
   :printer:starprnt:publishAllPublicationsToLocalRepoRepository `
   :printer:ui:publishAllPublicationsToLocalRepoRepository `
-  :printer:publishAllPublicationsToLocalRepoRepository --no-daemon
+  :printer:umbrella:publishAllPublicationsToLocalRepoRepository --no-daemon
 ```
 Expected: `BUILD SUCCESSFUL`, dan file `.module` setiap artefak memuat seluruh target (`android`, `iosarm64`, `iossimulatorarm64`, `jvm`, `js`, `wasm-js`) dengan dependency graph yang akurat (umbrella `kmp_printer` menarik semua; tiap submodul hanya menarik `kmp_printer-core`).
 
