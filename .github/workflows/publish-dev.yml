@@ -1,0 +1,343 @@
+name: Dev Snapshot CI/CD
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+    inputs:
+      build_ios:
+        description: 'Build iOS XCFrameworks on macOS runner (optional)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-dev-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: '17'
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  setup:
+    name: Resolve Dev Version
+    runs-on: ubuntu-latest
+    outputs:
+      dev_version: ${{ steps.version.outputs.dev_version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute SNAPSHOT Version
+        id: version
+        shell: bash
+        run: |
+          raw="$(grep '^LIB_VERSION=' gradle.properties | cut -d'=' -f2 | tr -d '\r' | xargs)"
+          if [ -z "$raw" ]; then
+            raw="2.4.3-SNAPSHOT"
+          elif [[ "$raw" != *-SNAPSHOT ]]; then
+            raw="${raw}-SNAPSHOT"
+          fi
+          echo "Resolved dev version: $raw"
+          echo "dev_version=$raw" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Dev Test & Compile
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run JVM tests
+        run: ./gradlew :printer:core:jvmTest :printer:esc_pos:jvmTest :printer:cpcl:jvmTest :printer:starprnt:jvmTest :printer:ui:jvmTest :printer:umbrella:jvmTest -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+      - name: Compile KMP targets
+        run: ./gradlew :printer:core:compileKotlinMetadata :printer:core:compileKotlinJs :printer:core:compileKotlinWasmJs :printer:esc_pos:compileKotlinMetadata :printer:esc_pos:compileKotlinJs :printer:esc_pos:compileKotlinWasmJs :printer:cpcl:compileKotlinMetadata :printer:cpcl:compileKotlinJs :printer:cpcl:compileKotlinWasmJs :printer:starprnt:compileKotlinMetadata :printer:starprnt:compileKotlinJs :printer:starprnt:compileKotlinWasmJs :printer:ui:compileKotlinMetadata :printer:ui:compileKotlinJs :printer:ui:compileKotlinWasmJs :printer:umbrella:compileKotlinMetadata :printer:umbrella:compileKotlinJs :printer:umbrella:compileKotlinWasmJs -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+      - name: Compile Android targets & run unit tests
+        run: ./gradlew :printer:core:testDebugUnitTest :printer:esc_pos:testDebugUnitTest :printer:cpcl:testDebugUnitTest :printer:starprnt:testDebugUnitTest :printer:ui:testDebugUnitTest :printer:umbrella:testDebugUnitTest -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: Run JS & WasmJS tests in Chrome headless
+        run: ./gradlew :printer:core:jsBrowserTest :printer:esc_pos:jsBrowserTest :printer:cpcl:jsBrowserTest :printer:starprnt:jsBrowserTest :printer:umbrella:jsBrowserTest :printer:core:wasmJsBrowserTest :printer:esc_pos:wasmJsBrowserTest :printer:cpcl:wasmJsBrowserTest :printer:starprnt:wasmJsBrowserTest :printer:umbrella:wasmJsBrowserTest -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+      - name: Compile sample apps
+        run: ./gradlew :shared:compileKotlinJvm :shared:compileKotlinJs :shared:compileDebugKotlinAndroid :androidApp:compileDebugKotlinAndroid :desktopApp:jvmJar -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+  build-android:
+    name: Build Dev Android AARs
+    needs: [setup, check]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build AARs
+        run: ./gradlew :printer:core:assembleRelease :printer:esc_pos:assembleRelease :printer:cpcl:assembleRelease :printer:starprnt:assembleRelease :printer:ui:assembleRelease :printer:umbrella:assembleRelease -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+      - name: Upload Dev AARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmp_printer-dev-aar
+          path: |
+            printer/umbrella/build/outputs/aar/kmp_printer-release.aar
+            printer/core/build/outputs/aar/kmp_printer-core-release.aar
+            printer/esc_pos/build/outputs/aar/kmp_printer-esc_pos-release.aar
+            printer/cpcl/build/outputs/aar/kmp_printer-cpcl-release.aar
+            printer/starprnt/build/outputs/aar/kmp_printer-starprnt-release.aar
+            printer/ui/build/outputs/aar/kmp_printer-ui-release.aar
+          if-no-files-found: error
+
+  build-jvm:
+    name: Build Dev JVM Jars
+    needs: [setup, check]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build JVM Jars
+        run: ./gradlew :printer:core:jvmJar :printer:esc_pos:jvmJar :printer:cpcl:jvmJar :printer:starprnt:jvmJar :printer:ui:jvmJar :printer:umbrella:jvmJar -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+      - name: Upload Dev JVM Jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmp_printer-dev-jvm
+          path: |
+            printer/umbrella/build/libs/kmp_printer-jvm-*.jar
+            printer/core/build/libs/kmp_printer-core-jvm-*.jar
+            printer/esc_pos/build/libs/kmp_printer-esc_pos-jvm-*.jar
+            printer/cpcl/build/libs/kmp_printer-cpcl-jvm-*.jar
+            printer/starprnt/build/libs/kmp_printer-starprnt-jvm-*.jar
+            printer/ui/build/libs/kmp_printer-ui-jvm-*.jar
+          if-no-files-found: error
+
+  build-ios:
+    name: Build Dev iOS XCFrameworks
+    needs: [setup, check]
+    if: inputs.build_ios == true
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build XCFrameworks
+        run: ./gradlew :printer:core:assembleKmpPrinterCoreReleaseXCFramework :printer:esc_pos:assembleKmpPrinterEscPosReleaseXCFramework :printer:cpcl:assembleKmpPrinterCpclReleaseXCFramework :printer:starprnt:assembleKmpPrinterStarPrntReleaseXCFramework :printer:ui:assembleKmpPrinterUiReleaseXCFramework :printer:umbrella:assembleKmpPrinterReleaseXCFramework -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+      - name: Run iOS simulator tests
+        run: ./gradlew :printer:core:iosSimulatorArm64Test :printer:esc_pos:iosSimulatorArm64Test :printer:cpcl:iosSimulatorArm64Test :printer:starprnt:iosSimulatorArm64Test :printer:umbrella:iosSimulatorArm64Test -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+
+      - name: Zip XCFrameworks
+        shell: bash
+        run: |
+          for pair in \
+            "umbrella:KmpPrinter" \
+            "core:KmpPrinterCore" \
+            "esc_pos:KmpPrinterEscPos" \
+            "cpcl:KmpPrinterCpcl" \
+            "starprnt:KmpPrinterStarPrnt" \
+            "ui:KmpPrinterUi"
+          do
+            mod="${pair%%:*}"
+            fw="${pair##*:}"
+            (cd "printer/${mod}/build/XCFrameworks/release" && zip -r "../../../${fw}.xcframework.zip" "${fw}.xcframework")
+          done
+
+      - name: Upload Dev XCFrameworks
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmp_printer-dev-xcframework
+          path: |
+            printer/umbrella/KmpPrinter.xcframework.zip
+            printer/core/KmpPrinterCore.xcframework.zip
+            printer/esc_pos/KmpPrinterEscPos.xcframework.zip
+            printer/cpcl/KmpPrinterCpcl.xcframework.zip
+            printer/starprnt/KmpPrinterStarPrnt.xcframework.zip
+            printer/ui/KmpPrinterUi.xcframework.zip
+          if-no-files-found: error
+
+  deploy-dev-maven:
+    name: 🚀 Deploy to GitHub Maven (dev)
+    needs: [setup, check]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Publish Dev SNAPSHOT to LocalRepo
+        env:
+          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          GPG_PASSWORD: ${{ secrets.GPG_PASSWORD }}
+        run: |
+          ./gradlew \
+            :printer:core:publishAllPublicationsToLocalRepoRepository \
+            :printer:esc_pos:publishAllPublicationsToLocalRepoRepository \
+            :printer:cpcl:publishAllPublicationsToLocalRepoRepository \
+            :printer:starprnt:publishAllPublicationsToLocalRepoRepository \
+            :printer:ui:publishAllPublicationsToLocalRepoRepository \
+            :printer:umbrella:publishAllPublicationsToLocalRepoRepository \
+            -PLIB_VERSION=${{ needs.setup.outputs.dev_version }} --no-daemon
+          mkdir -p build/dev-repo
+          for mod in core esc_pos cpcl starprnt ui umbrella; do
+            cp -r "printer/${mod}/build/repo/"* build/dev-repo/ || true
+          done
+
+      - name: Deploy to maven-repo-dev branch
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: maven-repo-dev
+          folder: build/dev-repo
+          target-folder: .
+          clean: true
+          commit-message: Publish dev ${{ needs.setup.outputs.dev_version }} (${{ github.sha }})
+
+      - name: Upload Dev Maven Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-maven-bundle
+          path: build/dev-repo
+          if-no-files-found: error
+
+  dev-prerelease:
+    name: Update Dev Pre-Release
+    needs:
+      - setup
+      - build-android
+      - build-jvm
+      - deploy-dev-maven
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download dev artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dev_release_artifacts
+
+      - name: Publish Dev Pre-Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dev-snapshot
+          target_commitish: ${{ github.sha }}
+          name: Dev Snapshot (${{ needs.setup.outputs.dev_version }})
+          files: |
+            dev_release_artifacts/kmp_printer-dev-aar/**/*
+            dev_release_artifacts/kmp_printer-dev-jvm/**/*
+          body: |
+            ## KmpPrinter Dev Snapshot `${{ needs.setup.outputs.dev_version }}`
+
+            Automated snapshot build from branch `dev` (commit `${{ github.sha }}`).
+            Published separately from `main`/`master` and **not** pushed to Maven Central.
+
+            ### Repository Setup
+
+            ```kotlin
+            repositories {
+                maven {
+                    url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo-dev")
+                }
+            }
+
+            // Refresh changing SNAPSHOT artifacts frequently
+            configurations.all {
+                resolutionStrategy.cacheChangingModulesFor(0, "seconds")
+            }
+            ```
+
+            ### Dependencies
+
+            ```kotlin
+            // All-in-one Umbrella
+            implementation("io.github.ringga-dev:kmp_printer:${{ needs.setup.outputs.dev_version }}")
+
+            // Or standalone modules (auto-pull kmp_printer-core)
+            implementation("io.github.ringga-dev:kmp_printer-esc_pos:${{ needs.setup.outputs.dev_version }}")
+            implementation("io.github.ringga-dev:kmp_printer-cpcl:${{ needs.setup.outputs.dev_version }}")
+            implementation("io.github.ringga-dev:kmp_printer-starprnt:${{ needs.setup.outputs.dev_version }}")
+            implementation("io.github.ringga-dev:kmp_printer-ui:${{ needs.setup.outputs.dev_version }}")
+            ```
+          draft: false
+          prerelease: true
+          make_latest: false
+          allowUpdates: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

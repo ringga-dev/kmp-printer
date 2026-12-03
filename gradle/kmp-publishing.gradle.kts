@@ -80,8 +80,10 @@ afterEvaluate {
 }
 
 extensions.configure<SigningExtension>("signing") {
-    val signingKey = System.getenv("GPG_SIGNING_KEY") ?: (findProperty("signingKey") as? String)
-    val signingPassword = System.getenv("GPG_PASSWORD") ?: (findProperty("signingPassword") as? String)
+    val signingKey = (System.getenv("GPG_SIGNING_KEY") ?: (findProperty("signingKey") as? String))
+        ?.takeIf { it.isNotBlank() }
+    val signingPassword = (System.getenv("GPG_PASSWORD") ?: (findProperty("signingPassword") as? String))
+        ?.takeIf { it.isNotBlank() }
     if (signingKey != null && signingPassword != null) {
         useInMemoryPgpKeys(signingKey, signingPassword)
         sign(extensions.getByType(PublishingExtension::class.java).publications)

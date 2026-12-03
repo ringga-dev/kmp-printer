@@ -53,6 +53,10 @@ dependencyResolutionManagement {
         maven {
             url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo")
         }
+        // Optional: dev snapshot channel (`2.4.3-SNAPSHOT`)
+        maven {
+            url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo-dev")
+        }
     }
 }
 ```
