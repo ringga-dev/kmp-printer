@@ -101,4 +101,53 @@ class CpclCommandBuilderTest {
         assertTrue(CpclSupportedPrinters.supportedPrinters.all { it.protocol == PrinterProtocol.CPCL })
         assertTrue(CpclSupportedPrinters.findModel("ZQ520").isNotEmpty())
     }
+
+    @Test
+    fun grayscaleDitheringAndFormattingCommandsEmitValidCpcl() = runTest {
+        val grayscale = intArrayOf(
+            0, 255, 0, 255, 0, 255, 0, 255,
+            255, 0, 255, 0, 255, 0, 255, 0
+        )
+        val payload = CpclCommandBuilder(heightDots = 300)
+            .pageWidth(576)
+            .alignCenter(576)
+            .setMag(2, 2)
+            .setBold(1)
+            .text(x = 0, y = 10, data = "PARCEL")
+            .image(grayscale = grayscale, width = 8, height = 2, x = 20, y = 60)
+            .form()
+            .build()
+
+        val text = payload.decodeToString()
+        assertTrue(text.contains("PAGE-WIDTH 576\r\n"))
+        assertTrue(text.contains("CENTER 576\r\n"))
+        assertTrue(text.contains("SETMAG 2 2\r\n"))
+        assertTrue(text.contains("SETBOLD 1\r\n"))
+        assertTrue(text.contains("EG 1 2 20 60 "))
+        assertTrue(text.contains("FORM\r\n"))
+        assertTrue(text.endsWith("PRINT\r\n"))
+
+        // Dispatch using catalog-resolved PrinterConfig
+        val sent = mutableListOf<ByteArray>()
+        val connector = object : PrinterConnector {
+            private var connected = false
+            override suspend fun connect(config: PrinterConfig): Boolean { connected = true; return true }
+            override suspend fun sendData(data: ByteArray): Boolean { sent.add(data); return true }
+            override suspend fun readData(count: Int, timeout: Long): ByteArray? = null
+            override suspend fun disconnect() { connected = false }
+            override fun isConnected(): Boolean = connected
+        }
+        val provider = object : PrinterConnectorProvider {
+            override fun create(config: PrinterConfig): PrinterConnector = connector
+            override fun discovery(type: String, config: DiscoveryConfig, onLog: (String) -> Unit): Flow<List<DiscoveredPrinter>> =
+                flowOf(emptyList())
+        }
+        val printer = KmpPrinter(provider, DefaultPrinterRepository(provider))
+        val zq520 = CpclSupportedPrinters.findModel("ZQ520").first()
+        val statuses = printer.printCpcl(zq520.toPrinterConfig(address = "AA:BB:CC:DD:EE:FF")) {
+            text(10, 10, "CATALOG-CPCL")
+        }.toList()
+        assertEquals(PrintStatus.Success, statuses.last())
+        assertTrue(sent.last().decodeToString().contains("CATALOG-CPCL"))
+    }
 }

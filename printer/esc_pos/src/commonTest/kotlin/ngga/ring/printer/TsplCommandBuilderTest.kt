@@ -1,5 +1,18 @@
 package ngga.ring.printer
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import ngga.ring.printer.catalog.PrinterProtocol
+import ngga.ring.printer.manager.PrinterConnector
+import ngga.ring.printer.manager.PrinterConnectorProvider
+import ngga.ring.printer.model.DiscoveredPrinter
+import ngga.ring.printer.model.DiscoveryConfig
+import ngga.ring.printer.model.PrintStatus
+import ngga.ring.printer.model.PrinterConfig
+import ngga.ring.printer.model.PrinterConnection
+import ngga.ring.printer.repository.DefaultPrinterRepository
 import ngga.ring.printer.util.tspl.TsplCommandBuilder
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -85,5 +98,46 @@ class TsplCommandBuilderTest {
         val text = bytes.decodeToString()
         assertTrue(text.contains("PRINT 3,2\r\n"))
         assertFalse(text.contains("PRINT 1,1"))
+    }
+
+    @Test
+    fun kmpPrinterAndSessionPrintLabelEndToEndWithCatalog() = runTest {
+        val sent = mutableListOf<ByteArray>()
+        val connector = object : PrinterConnector {
+            private var connected = false
+            override suspend fun connect(config: PrinterConfig): Boolean {
+                connected = true
+                return true
+            }
+            override suspend fun sendData(data: ByteArray): Boolean {
+                sent.add(data)
+                return true
+            }
+            override suspend fun readData(count: Int, timeout: Long): ByteArray? = null
+            override suspend fun disconnect() { connected = false }
+            override fun isConnected(): Boolean = connected
+        }
+        val provider = object : PrinterConnectorProvider {
+            override fun create(config: PrinterConfig): PrinterConnector = connector
+            override fun discovery(type: String, config: DiscoveryConfig, onLog: (String) -> Unit): Flow<List<DiscoveredPrinter>> =
+                flowOf(emptyList())
+        }
+        val printer = KmpPrinter(provider, DefaultPrinterRepository(provider))
+        val tscSpec = TsplSupportedPrinters.findModel("TTP-244").first()
+        assertEquals(PrinterProtocol.TSPL, tscSpec.protocol)
+        val config = tscSpec.toPrinterConfig(address = "192.168.1.90", connection = PrinterConnection.NETWORK)
+
+        val statuses = printer.printLabel(config, widthMm = 50.0, heightMm = 30.0) {
+            text(10, 10, "TSPL-ITEM-01")
+        }.toList()
+        assertEquals(PrintStatus.Success, statuses.last())
+        assertTrue(sent.last().decodeToString().contains("TSPL-ITEM-01"))
+
+        val session = printer.openSession(config)
+        val sessionStatuses = session.printLabel(widthMm = 50.0, heightMm = 30.0) {
+            text(15, 25, "SESSION-TSPL")
+        }.toList()
+        assertEquals(PrintStatus.Success, sessionStatuses.last())
+        assertTrue(sent.last().decodeToString().contains("SESSION-TSPL"))
     }
 }

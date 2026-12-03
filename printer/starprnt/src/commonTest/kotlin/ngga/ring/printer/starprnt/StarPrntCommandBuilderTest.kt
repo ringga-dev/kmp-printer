@@ -113,6 +113,53 @@ class StarPrntCommandBuilderTest {
         assertTrue(StarPrntSupportedPrinters.findModel("TSP100").isNotEmpty())
     }
 
+    @Test
+    fun grayscaleDitheringAndPosHelpersWorkEndToEnd() = runTest {
+        val grayscale = intArrayOf(
+            0, 255, 0, 255, 0, 255, 0, 255,
+            255, 0, 255, 0, 255, 0, 255, 0
+        )
+        val payload = StarPrntCommandBuilder()
+            .initialize()
+            .underline(true)
+            .invert(true)
+            .segmentedLine("TOTAL", "Rp 50.000")
+            .divider('=')
+            .invert(false)
+            .underline(false)
+            .image(grayscale = grayscale, width = 8, height = 2)
+            .beep(count = 1, duration = 2)
+            .build()
+
+        assertTrue(containsSubsequence(payload, "TOTAL".encodeToByteArray()))
+        assertTrue(containsSubsequence(payload, "Rp 50.000".encodeToByteArray()))
+        assertTrue(containsSubsequence(payload, byteArrayOf(0x1B, 0x2A, 0x72, 0x41)))
+        assertTrue(containsSubsequence(payload, byteArrayOf(0x1B, 0x1D, 0x07, 0x01, 0x02, 0x01)))
+
+        val sent = mutableListOf<ByteArray>()
+        val connector = object : PrinterConnector {
+            private var connected = false
+            override suspend fun connect(config: PrinterConfig): Boolean { connected = true; return true }
+            override suspend fun sendData(data: ByteArray): Boolean { sent.add(data); return true }
+            override suspend fun readData(count: Int, timeout: Long): ByteArray? = null
+            override suspend fun disconnect() { connected = false }
+            override fun isConnected(): Boolean = connected
+        }
+        val provider = object : PrinterConnectorProvider {
+            override fun create(config: PrinterConfig): PrinterConnector = connector
+            override fun discovery(type: String, config: DiscoveryConfig, onLog: (String) -> Unit): Flow<List<DiscoveredPrinter>> =
+                flowOf(emptyList())
+        }
+        val printer = KmpPrinter(provider, DefaultPrinterRepository(provider))
+        val tspSpec = StarPrntSupportedPrinters.findModel("TSP100III").first()
+        val statuses = printer.printStarPrnt(tspSpec.toPrinterConfig(address = "192.168.1.77")) {
+            line("CATALOG-STAR")
+            cut(full = false)
+        }.toList()
+        assertEquals(PrintStatus.Success, statuses.last())
+        assertTrue(containsSubsequence(sent.last(), "CATALOG-STAR".encodeToByteArray()))
+    }
+
     private fun containsSubsequence(haystack: ByteArray, needle: ByteArray): Boolean {
         if (needle.isEmpty()) return true
         if (haystack.size < needle.size) return false

@@ -10,6 +10,7 @@ import ngga.ring.printer.model.PrinterConfig
 import ngga.ring.printer.model.PrinterConnection
 import ngga.ring.printer.model.PrinterDevice
 import ngga.ring.printer.model.PrinterProfile
+import ngga.ring.printer.model.PrinterTransportConfig
 import ngga.ring.printer.session.PrinterSession
 import ngga.ring.printer.util.tspl.TsplCommandBuilder
 
@@ -37,6 +38,13 @@ suspend fun KmpPrinter.printLabel(
     profile: PrinterProfile = PrinterProfile.MM58,
     block: TsplCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = printLabel(device.toPrinterConfig(profile), widthMm, heightMm, block)
+
+suspend fun KmpPrinter.printLabel(
+    config: PrinterTransportConfig,
+    widthMm: Double = 40.0,
+    heightMm: Double = 30.0,
+    block: TsplCommandBuilder.() -> Unit
+): Flow<PrintStatus> = printLabel(config.toPrinterConfig(), widthMm, heightMm, block)
 
 suspend fun PrinterSession.printLabel(
     widthMm: Double = 40.0,
