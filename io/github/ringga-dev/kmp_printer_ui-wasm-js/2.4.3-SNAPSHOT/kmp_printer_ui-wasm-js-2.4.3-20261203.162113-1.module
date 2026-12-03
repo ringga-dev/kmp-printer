@@ -1,0 +1,281 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-ui/2.4.3-SNAPSHOT/kmp_printer-ui-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-ui",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.10.0-alpha05"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-ui-wasm-js-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_ui-wasm-js-2.4.3-SNAPSHOT.klib",
+          "size": 97988,
+          "sha512": "f2e930de8fedd0035be00aeed5d9e1d051a065faed1b3ea3fa9623af6274e7563e8fe7fa49c1b9c8af7310a971cb44209027e82af1f41bdbbe4637bd26dd9dfb",
+          "sha256": "f7b12d8c5d9d114f3ebbf27264d0ae56ca7c2a4d478afac4395f7841c8654c01",
+          "sha1": "8b00d26a8b5e3f0ebd8df9b23709f652e9e99dbb",
+          "md5": "936d58f96edabb758d9dcc120deedeb9"
+        }
+      ]
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.10.0-alpha05"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.components",
+          "module": "components-resources",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material",
+          "module": "material-icons-extended",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-ui-wasm-js-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_ui-wasm-js-2.4.3-SNAPSHOT.klib",
+          "size": 97988,
+          "sha512": "f2e930de8fedd0035be00aeed5d9e1d051a065faed1b3ea3fa9623af6274e7563e8fe7fa49c1b9c8af7310a971cb44209027e82af1f41bdbbe4637bd26dd9dfb",
+          "sha256": "f7b12d8c5d9d114f3ebbf27264d0ae56ca7c2a4d478afac4395f7841c8654c01",
+          "sha1": "8b00d26a8b5e3f0ebd8df9b23709f652e9e99dbb",
+          "md5": "936d58f96edabb758d9dcc120deedeb9"
+        }
+      ]
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-ui-wasm-js-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_ui-wasm-js-2.4.3-SNAPSHOT-sources.jar",
+          "size": 16279,
+          "sha512": "00bd7cfb72f62376c080e677c57cfd3e369c6d6124e441c38ea2fdd9079468a6992a2ae9f965a7ecf01340469b24f17124f99aabda53868b9c7a22a7f6c6870d",
+          "sha256": "d0eb3287f173245bd5fb1596a980c07a5bb44f2e4644d42c460b00d806c3464b",
+          "sha1": "e236e3192a949edd659eb69d34e0464473ac5af1",
+          "md5": "dbb81ed02ceb83357dad2a97f4d3e89d"
+        }
+      ]
+    },
+    {
+      "name": "wasmJsResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresourcesjs",
+        "org.gradle.usage": "kotlin-multiplatformresourcesjs",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.10.0-alpha05"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.components",
+          "module": "components-resources",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material",
+          "module": "material-icons-extended",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-ui-2.4.3-SNAPSHOT.kotlin_resources.zip",
+          "url": "kmp_printer_ui-wasm-js-2.4.3-SNAPSHOT-kotlin_resources.kotlin_resources.zip",
+          "size": 334,
+          "sha512": "8f4ab73587c16836d8f91138515dd69739a42d8c6f4318456bb08b928d55d5eeaca521e327c06c56beff0f92f509f5f529815d8600590dc27275dc2e3817160c",
+          "sha256": "47ce53f14755eec0eedf7747b87c4344b9862334373a365b0f19f82fba0af836",
+          "sha1": "0d242056ceefa4cded4d55cf84ad45a18b5aba0c",
+          "md5": "906e765209d766cc4602acb2cc7f1922"
+        }
+      ]
+    }
+  ]
+}

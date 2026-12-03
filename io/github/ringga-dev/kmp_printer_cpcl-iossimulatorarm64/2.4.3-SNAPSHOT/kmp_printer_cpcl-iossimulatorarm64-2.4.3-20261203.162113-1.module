@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-cpcl/2.4.3-SNAPSHOT/kmp_printer-cpcl-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-cpcl",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "cpcl-iosSimulatorArm64Main-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_cpcl-iossimulatorarm64-2.4.3-SNAPSHOT.klib",
+          "size": 21603,
+          "sha512": "442cbd87d487662a8f05d7f6f60b7b4b18c1a3e8d55df0058c8f7e5c1c2486bf229b457e6205a86584a30274a3ac43921ec77c4d3e62cbea9b845dd2b60c6fc5",
+          "sha256": "ae1499e01952a3761961902d280a8e05ff4e88211763beda5d77fb456ed4489f",
+          "sha1": "98b54418606aecc95a1fb3bfcd0d851e6ac1f4f1",
+          "md5": "62932c59542ae495753abe128aecfaeb"
+        }
+      ]
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-iossimulatorarm64-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_cpcl-iossimulatorarm64-2.4.3-SNAPSHOT-sources.jar",
+          "size": 4385,
+          "sha512": "0bb80a9f3178b295e24cf8b4c08b53cb0089d12a0697d3be6fc51122ea802592f9ff3ac65d0afa4436f42d60b880a9ee7cde8ea416b140f33d1611f1e87733e5",
+          "sha256": "2ed2445581c6ede6edb22aba442e9404c08d3508de1f134869e5126dc3f8ce74",
+          "sha1": "18377bcc133e7ac1f0c6e67ff2d68f2c51ae00b6",
+          "md5": "fe3e68234e43cf9f731e630ad90fbd27"
+        }
+      ]
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-iossimulatorarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "url": "kmp_printer_cpcl-iossimulatorarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "size": 261,
+          "sha512": "9327200a7d99408977ff1a867895121c6dcd93670f59290fe674490efffd7bd2db4de90afb8a16a4332843139fbf5bba7bde5df91d37f9229c7e3e7df1d51346",
+          "sha256": "8cb216efd0f507d0dd2c33671fa006482f995f59ed3a1e005057f9bedb4f6554",
+          "sha1": "ab20a706d18f07738a0840d79dcebb94682fe778",
+          "md5": "c8d02277d8667c8e2dc17330c9f87bc9"
+        }
+      ]
+    }
+  ]
+}
