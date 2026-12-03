@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.1] — patch release
+
+### Added
+- **Restored `wasmJs` Target (`kmp_printer-wasm-js` & `kmp_printer_ui-wasm-js`)**: Mengaktifkan kembali target `wasmJs { browser() }` pada `:printer` dan `:printer-ui` sehingga aplikasi KMP yang menargetkan `[android, jvm, ios, js, wasmJs]` dapat me-resolve dependensi dari `commonMain` (menjawab [issue #7 comment #7064190181](https://github.com/ringga-dev/kmp-printer/issues/7#issuecomment-7064190181)).
+- **WasmJS Pure-Kotlin Charset & Virtual Printing**: `PlatformEncoder` di `wasmJsMain` mendelegasikan encoding ke `CharsetEncoder` (CP437, ISO-8859-1, Windows-1252, GBK, Big5), `VirtualPrinterConnector` aktif untuk preview/testing, dan transport hardware browser melaporkan `UNSUPPORTED_PLATFORM` / gagal secara aman tanpa crash sambil menunggu binding WebUSB/WebSerial Wasm penuh.
+- **WasmJS Browser Tests & CI**: Menambahkan `WasmPrinterFactoryTest` dan `WasmPlatformDiagnosticsTest` serta mengintegrasikan `compileKotlinWasmJs` dan `wasmJsBrowserTest` ke workflow CI/publish.
+
 ## [2.4.0] — minor release
 
 ### Added

@@ -48,6 +48,11 @@ kotlin {
         }
     }
 
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+    }
+
     js(IR) {
         browser()
     }
@@ -95,6 +100,7 @@ publishing {
                     artifactId = when (name) {
                         "kotlinMultiplatform" -> "kmp_printer-ui"
                         "androidRelease" -> "kmp_printer_ui-android"
+                        "wasmJs" -> "kmp_printer_ui-wasm-js"
                         else -> "kmp_printer_ui-${name.replaceFirstChar { it.lowercase() }}"
                     }
 
@@ -147,6 +153,7 @@ afterEvaluate {
         pub.artifactId = when (pub.name) {
             "kotlinMultiplatform" -> "kmp_printer-ui"
             "androidRelease" -> "kmp_printer_ui-android"
+            "wasmJs" -> "kmp_printer_ui-wasm-js"
             else -> "kmp_printer_ui-${pub.name.replaceFirstChar { it.lowercase() }}"
         }
     }

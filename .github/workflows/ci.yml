@@ -44,7 +44,7 @@ jobs:
         run: ./gradlew :printer:jvmTest :printer-ui:jvmTest --no-daemon
 
       - name: Compile KMP targets
-        run: ./gradlew :printer:compileKotlinMetadata :printer:compileKotlinJs :printer-ui:compileKotlinMetadata :printer-ui:compileKotlinJs --no-daemon
+        run: ./gradlew :printer:compileKotlinMetadata :printer:compileKotlinJs :printer:compileKotlinWasmJs :printer-ui:compileKotlinMetadata :printer-ui:compileKotlinJs :printer-ui:compileKotlinWasmJs --no-daemon
 
       - name: Compile Android library
         run: ./gradlew :printer:compileDebugKotlinAndroid :printer-ui:compileDebugKotlinAndroid --no-daemon
@@ -57,8 +57,8 @@ jobs:
         with:
           chrome-version: stable
 
-      - name: Run JS tests in Chrome headless
-        run: ./gradlew :printer:jsBrowserTest --no-daemon
+      - name: Run JS & WasmJS tests in Chrome headless
+        run: ./gradlew :printer:jsBrowserTest :printer:wasmJsBrowserTest --no-daemon
 
       - name: Compile shared sample module
         run: ./gradlew :shared:compileKotlinJvm :shared:compileKotlinJs :shared:compileDebugKotlinAndroid --no-daemon
