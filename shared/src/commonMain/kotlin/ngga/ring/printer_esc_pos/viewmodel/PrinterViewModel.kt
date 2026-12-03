@@ -5,19 +5,34 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.ImageBitmap
 import ngga.ring.printer.KmpPrinter
+import ngga.ring.printer.KmpPrinterCatalog
+import ngga.ring.printer.TsplSupportedPrinters
+import ngga.ring.printer.catalog.PrinterProtocol
+import ngga.ring.printer.catalog.SupportedPrinterSpec
+import ngga.ring.printer.cpcl.CpclBarcode
+import ngga.ring.printer.cpcl.CpclCommandBuilder
+import ngga.ring.printer.cpcl.CpclSupportedPrinters
+import ngga.ring.printer.cpcl.printCpcl
+import ngga.ring.printer.escpos.EscPosSupportedPrinters
+import ngga.ring.printer.model.*
 import ngga.ring.printer.newCommandBuilder
+import ngga.ring.printer.printLabel
 import ngga.ring.printer.printTestPage
 import ngga.ring.printer.receiptService
+import ngga.ring.printer.starprnt.StarPrntBarcode
+import ngga.ring.printer.starprnt.StarPrntCommandBuilder
+import ngga.ring.printer.starprnt.StarPrntSupportedPrinters
+import ngga.ring.printer.starprnt.printStarPrnt
+import ngga.ring.printer.util.ConnectionState
+import ngga.ring.printer.util.escpos.ESCPosConfig
+import ngga.ring.printer.util.escpos.TextAlignment
+import ngga.ring.printer.util.platform.ESCPosImageHelper
 import ngga.ring.printer.util.preview.PreviewBlock
 import ngga.ring.printer.util.preview.PreviewResult
 import ngga.ring.printer.util.preview.from
-import ngga.ring.printer.util.ConnectionState
-import ngga.ring.printer.util.platform.ESCPosImageHelper
-import ngga.ring.printer.util.escpos.ESCPosConfig
-import ngga.ring.printer.util.escpos.TextAlignment
-import androidx.compose.ui.graphics.ImageBitmap
-import ngga.ring.printer.model.*
+import ngga.ring.printer.util.tspl.TsplCommandBuilder
 
 class PrinterViewModel : ViewModel() {
     private val printer = KmpPrinter()
@@ -93,6 +108,72 @@ class PrinterViewModel : ViewModel() {
 
     private val _printQuality = MutableStateFlow(PrintQuality.Default)
     val printQuality: StateFlow<PrintQuality> = _printQuality.asStateFlow()
+
+    // --- Multi-Protocol Studio & Catalog State ---
+    private val _activeStudioProtocol = MutableStateFlow(PrinterProtocol.CPCL)
+    val activeStudioProtocol: StateFlow<PrinterProtocol> = _activeStudioProtocol.asStateFlow()
+
+    private val _protocolAsciiPreview = MutableStateFlow("")
+    val protocolAsciiPreview: StateFlow<String> = _protocolAsciiPreview.asStateFlow()
+
+    private val _protocolHexPreview = MutableStateFlow("")
+    val protocolHexPreview: StateFlow<String> = _protocolHexPreview.asStateFlow()
+
+    private val _protocolByteCount = MutableStateFlow(0)
+    val protocolByteCount: StateFlow<Int> = _protocolByteCount.asStateFlow()
+
+    private val _catalogProtocolFilter = MutableStateFlow<PrinterProtocol?>(null)
+    val catalogProtocolFilter: StateFlow<PrinterProtocol?> = _catalogProtocolFilter.asStateFlow()
+
+    private val _catalogBrandFilter = MutableStateFlow<String?>(null)
+    val catalogBrandFilter: StateFlow<String?> = _catalogBrandFilter.asStateFlow()
+
+    private val _catalogQuery = MutableStateFlow("")
+    val catalogQuery: StateFlow<String> = _catalogQuery.asStateFlow()
+
+    private val _selectedCatalogSpec = MutableStateFlow<SupportedPrinterSpec?>(null)
+    val selectedCatalogSpec: StateFlow<SupportedPrinterSpec?> = _selectedCatalogSpec.asStateFlow()
+
+    val catalogProtocolCounts: Map<PrinterProtocol, Int> = mapOf(
+        PrinterProtocol.ESC_POS to EscPosSupportedPrinters.supportedPrinters.size,
+        PrinterProtocol.TSPL to TsplSupportedPrinters.supportedPrinters.size,
+        PrinterProtocol.CPCL to CpclSupportedPrinters.supportedPrinters.size,
+        PrinterProtocol.STAR_PRNT to StarPrntSupportedPrinters.supportedPrinters.size
+    )
+
+    val filteredCatalogPrinters: StateFlow<List<SupportedPrinterSpec>> = combine(
+        _catalogProtocolFilter,
+        _catalogBrandFilter,
+        _catalogQuery
+    ) { protocolFilter, brandFilter, query ->
+        val pool = when (protocolFilter) {
+            null -> KmpPrinterCatalog.allSupportedPrinters
+            PrinterProtocol.ESC_POS -> EscPosSupportedPrinters.supportedPrinters
+            PrinterProtocol.TSPL -> TsplSupportedPrinters.supportedPrinters
+            PrinterProtocol.CPCL -> CpclSupportedPrinters.supportedPrinters
+            PrinterProtocol.STAR_PRNT -> StarPrntSupportedPrinters.supportedPrinters
+        }
+        val trimmed = query.trim()
+        pool.filter { spec ->
+            (brandFilter == null || spec.brand.equals(brandFilter, ignoreCase = true)) &&
+                (trimmed.isEmpty() ||
+                    spec.brand.contains(trimmed, ignoreCase = true) ||
+                    spec.model.contains(trimmed, ignoreCase = true) ||
+                    spec.notes.contains(trimmed, ignoreCase = true))
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, KmpPrinterCatalog.allSupportedPrinters)
+
+    val availableCatalogBrands: StateFlow<List<String>> = _catalogProtocolFilter
+        .map { protocol ->
+            when (protocol) {
+                null -> KmpPrinterCatalog.brands()
+                PrinterProtocol.ESC_POS -> EscPosSupportedPrinters.brands()
+                PrinterProtocol.TSPL -> TsplSupportedPrinters.brands()
+                PrinterProtocol.CPCL -> CpclSupportedPrinters.brands()
+                PrinterProtocol.STAR_PRNT -> StarPrntSupportedPrinters.brands()
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, KmpPrinterCatalog.brands())
 
     // --- Enterprise Imaging State ---
     private val _imagingDithering = MutableStateFlow("THRESHOLD")
@@ -180,6 +261,7 @@ class PrinterViewModel : ViewModel() {
             val base = listOf("BLUETOOTH", "USB", "NETWORK", "SERIAL")
             _availableModes.value = if (virtual) base + "VIRTUAL" else base
         }.launchIn(viewModelScope)
+        previewCpclWaybill()
     }
 
     fun cancelDiscovery() {
@@ -733,6 +815,294 @@ class PrinterViewModel : ViewModel() {
             _discoveryLog.value = "Preview error: ${e.message}"
             _previewResult.value = PreviewResult.EMPTY
         }
+    }
+
+    // ── Multi-Protocol Studio (CPCL, StarPRNT, TSPL) & Catalog ──────────────────
+
+    fun setStudioProtocol(protocol: PrinterProtocol) {
+        _activeStudioProtocol.value = protocol
+        when (protocol) {
+            PrinterProtocol.CPCL -> previewCpclWaybill()
+            PrinterProtocol.STAR_PRNT -> previewStarPrntReceipt()
+            PrinterProtocol.TSPL -> previewTsplLabel()
+            PrinterProtocol.ESC_POS -> buildRawHex()
+        }
+    }
+
+    fun setCatalogProtocolFilter(protocol: PrinterProtocol?) {
+        _catalogProtocolFilter.value = protocol
+        if (_catalogBrandFilter.value != null && protocol != null) {
+            val brandsForProtocol = when (protocol) {
+                PrinterProtocol.ESC_POS -> EscPosSupportedPrinters.brands()
+                PrinterProtocol.TSPL -> TsplSupportedPrinters.brands()
+                PrinterProtocol.CPCL -> CpclSupportedPrinters.brands()
+                PrinterProtocol.STAR_PRNT -> StarPrntSupportedPrinters.brands()
+            }
+            if (!brandsForProtocol.contains(_catalogBrandFilter.value)) {
+                _catalogBrandFilter.value = null
+            }
+        }
+    }
+
+    fun setCatalogBrandFilter(brand: String?) {
+        _catalogBrandFilter.value = if (_catalogBrandFilter.value == brand) null else brand
+    }
+
+    fun setCatalogQuery(query: String) {
+        _catalogQuery.value = query
+    }
+
+    fun useVirtualDemoPrinter(name: String = "Virtual Demo Printer") {
+        _config.update {
+            it.copy(
+                name = name,
+                connectionType = PrinterConnection.VIRTUAL.value,
+                address = ""
+            )
+        }
+        _discoveryLog.value = "Switched to $name (zero-hardware simulation)."
+    }
+
+    fun applyCatalogPrinterSpec(
+        spec: SupportedPrinterSpec,
+        connection: PrinterConnection? = null
+    ) {
+        val current = _config.value
+        val resolvedConnection = connection
+            ?: spec.supportedConnections.firstOrNull { it.value == current.connectionType }
+            ?: spec.supportedConnections.firstOrNull()
+            ?: PrinterConnection.BLUETOOTH
+        val resolvedConfig = spec.toPrinterConfig(
+            address = current.address,
+            connection = resolvedConnection
+        )
+        _selectedCatalogSpec.value = spec
+        _config.value = resolvedConfig
+        _discoveryLog.value = "Loaded ${spec.brand} ${spec.model} (${spec.protocol.name}, ${spec.paperWidthMm}mm, ${resolvedConnection.value})."
+        setStudioProtocol(spec.protocol)
+    }
+
+    fun previewCpclWaybill(
+        trackingCode: String = "KMP-EXP-99210",
+        recipient: String = "Budi Santoso",
+        destination: String = "Jakarta Selatan 12190",
+        copies: Int = 1
+    ) {
+        val bytes = buildCpclWaybillPayload(trackingCode, recipient, destination, copies)
+        updateProtocolPreview(PrinterProtocol.CPCL, bytes, isTextProtocol = true)
+    }
+
+    fun printCpclWaybill(
+        trackingCode: String = "KMP-EXP-99210",
+        recipient: String = "Budi Santoso",
+        destination: String = "Jakarta Selatan 12190",
+        copies: Int = 1
+    ) {
+        val cfg = _config.value
+        val previewBytes = buildCpclWaybillPayload(trackingCode, recipient, destination, copies)
+        updateProtocolPreview(PrinterProtocol.CPCL, previewBytes, isTextProtocol = true)
+        launchProtocolPrint {
+            printer.printCpcl(cfg, heightDots = 620, copies = copies.coerceIn(1, 10)) {
+                configureCpclWaybill(trackingCode, recipient, destination)
+            }
+        }
+    }
+
+    fun previewStarPrntReceipt(
+        storeName: String = "STAR CAFE & POS",
+        orderNumber: String = "ORD-2026-042",
+        openCashDrawer: Boolean = true
+    ) {
+        val bytes = buildStarPrntPayload(storeName, orderNumber, openCashDrawer)
+        updateProtocolPreview(PrinterProtocol.STAR_PRNT, bytes, isTextProtocol = false)
+    }
+
+    fun printStarPrntReceipt(
+        storeName: String = "STAR CAFE & POS",
+        orderNumber: String = "ORD-2026-042",
+        openCashDrawer: Boolean = true
+    ) {
+        val cfg = _config.value
+        val previewBytes = buildStarPrntPayload(storeName, orderNumber, openCashDrawer)
+        updateProtocolPreview(PrinterProtocol.STAR_PRNT, previewBytes, isTextProtocol = false)
+        launchProtocolPrint {
+            printer.printStarPrnt(cfg) {
+                configureStarPrntReceipt(storeName, orderNumber, openCashDrawer)
+            }
+        }
+    }
+
+    fun previewTsplLabel(
+        productName: String = "COLD BREW 250ML",
+        sku: String = "SKU-884210",
+        priceText: String = "Rp 28.000",
+        widthMm: Double = 40.0,
+        heightMm: Double = 30.0
+    ) {
+        val bytes = buildTsplLabelPayload(productName, sku, priceText, widthMm, heightMm)
+        updateProtocolPreview(PrinterProtocol.TSPL, bytes, isTextProtocol = true)
+    }
+
+    fun printTsplLabel(
+        productName: String = "COLD BREW 250ML",
+        sku: String = "SKU-884210",
+        priceText: String = "Rp 28.000",
+        widthMm: Double = 40.0,
+        heightMm: Double = 30.0
+    ) {
+        val cfg = _config.value
+        val previewBytes = buildTsplLabelPayload(productName, sku, priceText, widthMm, heightMm)
+        updateProtocolPreview(PrinterProtocol.TSPL, previewBytes, isTextProtocol = true)
+        launchProtocolPrint {
+            printer.printLabel(cfg, widthMm = widthMm, heightMm = heightMm) {
+                configureTsplLabel(productName, sku, priceText)
+            }
+        }
+    }
+
+    private fun launchProtocolPrint(block: suspend () -> Flow<PrintStatus>) {
+        if (_isPrinting.value) return
+        _isPrinting.value = true
+        _printStatus.value = PrintStatus.Idle
+        viewModelScope.launch {
+            try {
+                block().collect { status ->
+                    _printStatus.value = status
+                }
+            } catch (e: Exception) {
+                _printStatus.value = PrintStatus.Error(
+                    e.message ?: "Protocol print failed",
+                    PrinterErrorCode.UNKNOWN
+                )
+            } finally {
+                _isPrinting.value = false
+            }
+        }
+    }
+
+    private fun updateProtocolPreview(protocol: PrinterProtocol, bytes: ByteArray, isTextProtocol: Boolean) {
+        _activeStudioProtocol.value = protocol
+        _protocolByteCount.value = bytes.size
+        _protocolHexPreview.value = bytes.toHexDump()
+        _protocolAsciiPreview.value = if (isTextProtocol) {
+            bytes.decodeToString().trimEnd()
+        } else {
+            buildStarReadableSummary(bytes)
+        }
+    }
+
+    private fun buildCpclWaybillPayload(
+        trackingCode: String,
+        recipient: String,
+        destination: String,
+        copies: Int
+    ): ByteArray = CpclCommandBuilder(
+        heightDots = 620,
+        copies = copies.coerceIn(1, 10),
+        charset = _config.value.charsetName
+    ).apply {
+        configureCpclWaybill(trackingCode, recipient, destination)
+    }.build()
+
+    private fun CpclCommandBuilder.configureCpclWaybill(
+        trackingCode: String,
+        recipient: String,
+        destination: String
+    ) {
+        pageWidth(576)
+        setBold(1)
+        text(x = 24, y = 24, font = 7, size = 1, data = "KMP EXPRESS - WAYBILL")
+        setBold(0)
+        line(x0 = 24, y0 = 64, x1 = 552, y1 = 64, width = 3)
+        barcode(x = 24, y = 84, type = CpclBarcode.CODE128, data = trackingCode, height = 84)
+        text(x = 24, y = 184, font = 7, size = 0, data = "RESI: $trackingCode")
+        box(x0 = 24, y0 = 220, x1 = 552, y1 = 470, width = 2)
+        text(x = 40, y = 244, font = 7, size = 0, data = "TO: $recipient")
+        text(x = 40, y = 282, font = 7, size = 0, data = destination)
+        qrCode(x = 390, y = 290, data = "https://track.kmp-printer.dev/$trackingCode", size = 5)
+    }
+
+    private fun buildStarPrntPayload(
+        storeName: String,
+        orderNumber: String,
+        openCashDrawer: Boolean
+    ): ByteArray = StarPrntCommandBuilder(
+        ESCPosConfig(
+            charsPerLine = _config.value.characterPerLine.coerceAtLeast(1),
+            paperWidthDots = _config.value.paperWidthDots,
+            charset = _config.value.charsetName
+        )
+    ).initialize().apply {
+        configureStarPrntReceipt(storeName, orderNumber, openCashDrawer)
+    }.build()
+
+    private fun StarPrntCommandBuilder.configureStarPrntReceipt(
+        storeName: String,
+        orderNumber: String,
+        openCashDrawer: Boolean
+    ) {
+        alignCenter()
+        bold(true)
+        textSize(width = 2, height = 2)
+        line(storeName)
+        textSize(1, 1)
+        bold(false)
+        line("Order #$orderNumber")
+        divider('=')
+        alignLeft()
+        segmentedLine("1x Espresso", "Rp 25.000")
+        segmentedLine("2x Butter Croissant", "Rp 56.000")
+        divider('-')
+        bold(true)
+        segmentedLine("TOTAL", "Rp 81.000")
+        bold(false)
+        feed(1)
+        barcode(orderNumber, type = StarPrntBarcode.CODE128, heightDots = 64)
+        qrCode("https://pos.example/$orderNumber", cellSize = 4)
+        feed(2)
+        cut(full = true)
+        if (openCashDrawer) {
+            openCashDrawer(pin = 0)
+        }
+    }
+
+    private fun buildTsplLabelPayload(
+        productName: String,
+        sku: String,
+        priceText: String,
+        widthMm: Double,
+        heightMm: Double
+    ): ByteArray = TsplCommandBuilder(widthMm = widthMm, heightMm = heightMm).apply {
+        configureTsplLabel(productName, sku, priceText)
+    }.build()
+
+    private fun TsplCommandBuilder.configureTsplLabel(
+        productName: String,
+        sku: String,
+        priceText: String
+    ) {
+        direction(0)
+        text(x = 16, y = 16, content = productName, font = "3")
+        text(x = 16, y = 48, content = priceText, font = "2", xMultiplication = 1, yMultiplication = 1)
+        barcode(x = 16, y = 88, data = sku, type = "128", height = 56)
+        qrcode(x = 220, y = 84, data = "https://catalog.example/$sku", cellWidth = 4)
+        print(1, 1)
+    }
+
+    private fun buildStarReadableSummary(bytes: ByteArray): String = buildString {
+        appendLine("StarPRNT / Star Line Mode Stream (${bytes.size} bytes)")
+        appendLine("- Init: ESC @ (1B 40)")
+        appendLine("- Align / Emphasis: ESC GS a / ESC E / ESC i")
+        appendLine("- Barcode 1D: ESC b ... RS")
+        appendLine("- QR Code: ESC GS y ...")
+        appendLine("- Cut: ESC d 02")
+        val ascii = bytes.map { b ->
+            val c = b.toInt() and 0xFF
+            if (c in 32..126) c.toChar() else '.'
+        }.joinToString("")
+        appendLine()
+        appendLine("Printable text tokens:")
+        append(ascii.replace(Regex("\\.{2,}"), " · "))
     }
 
 }
