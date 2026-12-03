@@ -1,0 +1,186 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer/2.4.3-SNAPSHOT/kmp_printer-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-esc_pos",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-cpcl",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-starprnt",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-ui",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-jvm-2.4.3-SNAPSHOT.jar",
+          "url": "kmp_printer-jvm-2.4.3-SNAPSHOT.jar",
+          "size": 4112,
+          "sha512": "c4c5fb0daf05728d8eb22fab29b577d59041ab533dddd67ba63996fdea786de69fff2e12a302b2cc293750ddba3a649f7cff5bdcc3e273d567453b2d48877d6f",
+          "sha256": "a008c7561b374d3dcbeeb3215487e11b466d6a68f4088d6cef3123d91fb2b6bd",
+          "sha1": "4451a33c2ad24197cdcb5cd47bf2e2b03bb6eddf",
+          "md5": "4797ce5885a8cc65f6f269c634c342d5"
+        }
+      ]
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-esc_pos",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-cpcl",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-starprnt",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-ui",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-jvm-2.4.3-SNAPSHOT.jar",
+          "url": "kmp_printer-jvm-2.4.3-SNAPSHOT.jar",
+          "size": 4112,
+          "sha512": "c4c5fb0daf05728d8eb22fab29b577d59041ab533dddd67ba63996fdea786de69fff2e12a302b2cc293750ddba3a649f7cff5bdcc3e273d567453b2d48877d6f",
+          "sha256": "a008c7561b374d3dcbeeb3215487e11b466d6a68f4088d6cef3123d91fb2b6bd",
+          "sha1": "4451a33c2ad24197cdcb5cd47bf2e2b03bb6eddf",
+          "md5": "4797ce5885a8cc65f6f269c634c342d5"
+        }
+      ]
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-jvm-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer-jvm-2.4.3-SNAPSHOT-sources.jar",
+          "size": 1347,
+          "sha512": "d281e7330f0b17716e029880e00e35b5876cafb70ad2219dd7b62239b1be5812ba00c2fab85fea71e556480a2af330ba70a21f780b072523642b7cf5a9e549fc",
+          "sha256": "ea6f6df7dcde8c387deb447a327dd28c0625758621ab836f7c596cd6fe73ac2f",
+          "sha1": "f6ae37f51e342a3dc93818f8a8eff03114b4665d",
+          "md5": "73ba271d8d869abe9ae4b428c3a55caa"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-core/2.4.3-SNAPSHOT/kmp_printer-core-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-core",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-core-jvm-2.4.3-SNAPSHOT.jar",
+          "url": "kmp_printer_core-jvm-2.4.3-SNAPSHOT.jar",
+          "size": 590626,
+          "sha512": "058f3481c62e110c1ced7e201071d5b6e4eeecf975cac644217b799821585a3808e7eca0b8a939e1fbb36a915dbd627b5419c3852cc7b7bf0ae00a4d4ac4c6d6",
+          "sha256": "0457e41b5111ef3a8bccbd4ddc3c4de59a6f8f74fd88d6b710c64d9fafa6b37c",
+          "sha1": "349506b6a4ea2f0ea042eb27de88ab752bb67120",
+          "md5": "18c54475bfb01aaafa702c8ac7a34f3d"
+        }
+      ]
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "com.fazecast",
+          "module": "jSerialComm",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "org.usb4java",
+          "module": "usb4java",
+          "version": {
+            "requires": "1.3.0"
+          }
+        },
+        {
+          "group": "org.usb4java",
+          "module": "libusb4java",
+          "version": {
+            "requires": "1.3.0"
+          }
+        },
+        {
+          "group": "net.java.dev.jna",
+          "module": "jna",
+          "version": {
+            "requires": "5.14.0"
+          }
+        },
+        {
+          "group": "net.java.dev.jna",
+          "module": "jna-platform",
+          "version": {
+            "requires": "5.14.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-datetime",
+          "version": {
+            "requires": "0.7.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-core-jvm-2.4.3-SNAPSHOT.jar",
+          "url": "kmp_printer_core-jvm-2.4.3-SNAPSHOT.jar",
+          "size": 590626,
+          "sha512": "058f3481c62e110c1ced7e201071d5b6e4eeecf975cac644217b799821585a3808e7eca0b8a939e1fbb36a915dbd627b5419c3852cc7b7bf0ae00a4d4ac4c6d6",
+          "sha256": "0457e41b5111ef3a8bccbd4ddc3c4de59a6f8f74fd88d6b710c64d9fafa6b37c",
+          "sha1": "349506b6a4ea2f0ea042eb27de88ab752bb67120",
+          "md5": "18c54475bfb01aaafa702c8ac7a34f3d"
+        }
+      ]
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-core-jvm-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_core-jvm-2.4.3-SNAPSHOT-sources.jar",
+          "size": 176142,
+          "sha512": "90c1680532c08b9a5d361c66e93ad87a53edb376099e050301ab0bea226afb0dc5c90bd41ff14a4314ed2f4f49c7d49c8b83549f5792523b148865708711b8ac",
+          "sha256": "8abc6f740593662757985c105d239334ca6f26df839ea1ac54c55224baecc3fa",
+          "sha1": "c59c497404685b4bee55320a2e16de40ebb70695",
+          "md5": "c2ec37b13cfbfa944887690c9a477359"
+        }
+      ]
+    }
+  ]
+}

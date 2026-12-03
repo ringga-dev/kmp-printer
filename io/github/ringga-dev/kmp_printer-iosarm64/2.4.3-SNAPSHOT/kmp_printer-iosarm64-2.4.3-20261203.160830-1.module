@@ -1,0 +1,281 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer/2.4.3-SNAPSHOT/kmp_printer-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-esc_pos",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-cpcl",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-starprnt",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-ui",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "umbrella-iosArm64Main-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer-iosarm64-2.4.3-SNAPSHOT.klib",
+          "size": 7662,
+          "sha512": "afeab58863c08d1d5c8b5751f3555c3d875c0f6441582ff7e6226a6355c5bd437821f350dc4a34404254d2209bf93fcae164ae5a1b14fd23909b2a76cbacebef",
+          "sha256": "993048fa8803aff65f36cbce87f7078608f6f28c34630e43a6c4aa3987087e75",
+          "sha1": "c44781614b5f9f09ed33c59afa818178b770a69a",
+          "md5": "fa327c010a22888687bdb0eb11bf9b23"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-iosarm64-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer-iosarm64-2.4.3-SNAPSHOT-sources.jar",
+          "size": 1347,
+          "sha512": "d281e7330f0b17716e029880e00e35b5876cafb70ad2219dd7b62239b1be5812ba00c2fab85fea71e556480a2af330ba70a21f780b072523642b7cf5a9e549fc",
+          "sha256": "ea6f6df7dcde8c387deb447a327dd28c0625758621ab836f7c596cd6fe73ac2f",
+          "sha1": "f6ae37f51e342a3dc93818f8a8eff03114b4665d",
+          "md5": "73ba271d8d869abe9ae4b428c3a55caa"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-esc_pos",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-cpcl",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-starprnt",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-ui",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-2.4.3-SNAPSHOT.kotlin_resources.zip",
+          "url": "kmp_printer-iosarm64-2.4.3-SNAPSHOT-kotlin_resources.kotlin_resources.zip",
+          "size": 346,
+          "sha512": "1384675d95dc3709ea700b5141d234565e15aa66bb8cb70e87d01cdc893dc4a4e9598c49638d4ca3fd9c009573731730e235f5ccf275ef73f8fb151d07ec3067",
+          "sha256": "feaa5a7a4996c22e4240534e4a4ac327fc923b67140503057f59d609a9ee4a30",
+          "sha1": "63d5b5dc7a412df8d0a45acab07600394cb7d471",
+          "md5": "debda109c8a1e1526c180e4a3387dd18"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-esc_pos",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-cpcl",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-starprnt",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-ui",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-iosarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "url": "kmp_printer-iosarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "size": 261,
+          "sha512": "5b47cf3badbd2800177c58842e380d0ac8840ec994a0d3691732e1791481ca58bd37f19b3d1f2b4f0dacae23d1938d8677257f7aad9bc230354111d36a5993e1",
+          "sha256": "7721520eff0aa32c1619325a76b04a8d441c2e372c66367c3df7082f6d5d98d2",
+          "sha1": "4fe58621219ad09b6ab071107c3c793892518613",
+          "md5": "fa0256ff4a3b4038b46b3327adc09b23"
+        }
+      ]
+    }
+  ]
+}

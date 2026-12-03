@@ -1,0 +1,200 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-ui/2.4.3-SNAPSHOT/kmp_printer-ui-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-ui",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.10.0-alpha05"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-ui-jvm-2.4.3-SNAPSHOT.jar",
+          "url": "kmp_printer_ui-jvm-2.4.3-SNAPSHOT.jar",
+          "size": 107139,
+          "sha512": "5538cc793a3326e99892cd38d66efe48f6e3e38423f24b5ac3a5c9753ee6ae0c6d8e23669af192a551e987e7c8cddbe03106cf107ceb8194719690028820ddc9",
+          "sha256": "f52a70d6becff67e05119bf5faa483a7ab70fd0bc142c52a0e03c2118b0abc4c",
+          "sha1": "230be266c63651930aa8251a1b6603b8ca2116a7",
+          "md5": "6e7a0534cda46e9f75d80f0a5bed6e3f"
+        }
+      ]
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.10.0-alpha05"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.desktop",
+          "module": "desktop-jvm-linux-x64",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.components",
+          "module": "components-resources",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material",
+          "module": "material-icons-extended",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-ui-jvm-2.4.3-SNAPSHOT.jar",
+          "url": "kmp_printer_ui-jvm-2.4.3-SNAPSHOT.jar",
+          "size": 107139,
+          "sha512": "5538cc793a3326e99892cd38d66efe48f6e3e38423f24b5ac3a5c9753ee6ae0c6d8e23669af192a551e987e7c8cddbe03106cf107ceb8194719690028820ddc9",
+          "sha256": "f52a70d6becff67e05119bf5faa483a7ab70fd0bc142c52a0e03c2118b0abc4c",
+          "sha1": "230be266c63651930aa8251a1b6603b8ca2116a7",
+          "md5": "6e7a0534cda46e9f75d80f0a5bed6e3f"
+        }
+      ]
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-ui-jvm-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_ui-jvm-2.4.3-SNAPSHOT-sources.jar",
+          "size": 16231,
+          "sha512": "ecc971c5fdad7fde07c51db8e2aaa640508f441dc5cdb3ecde5e4b0b733cd05c8c77ce18603b205667af344356697bf5e205a838fe4dd83078b65a8bc01cb3e8",
+          "sha256": "600f24ccb769a36c3f7909b6d669fb3d1117be3e53edb42660994bf1a3d5a790",
+          "sha1": "db92c4ec491af25a0052ab5e1ccff410c70e75fa",
+          "md5": "b092d98b5bc570ac29486f66fdbc8e8f"
+        }
+      ]
+    }
+  ]
+}

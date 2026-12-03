@@ -1,0 +1,123 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-starprnt/2.4.3-SNAPSHOT/kmp_printer-starprnt-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-starprnt",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-jvm-2.4.3-SNAPSHOT.jar",
+          "url": "kmp_printer_starprnt-jvm-2.4.3-SNAPSHOT.jar",
+          "size": 19989,
+          "sha512": "cf613bebea2374e5b26669107d96c7ca6e144fbd41afa5270c08315f4276fa223bcfe59fa86a5aa483d0933f805b983e33799153e91590b3b43a4a612d71ecdc",
+          "sha256": "fc808981cb8b369d15b3046f41c875f4ab59c86edc513474e40a00d881b080ae",
+          "sha1": "3ad75b8c271a0efc1eb08e0ad144ffae965ef44f",
+          "md5": "989b58d9a8b79f67098fa2eb0c79638b"
+        }
+      ]
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-jvm-2.4.3-SNAPSHOT.jar",
+          "url": "kmp_printer_starprnt-jvm-2.4.3-SNAPSHOT.jar",
+          "size": 19989,
+          "sha512": "cf613bebea2374e5b26669107d96c7ca6e144fbd41afa5270c08315f4276fa223bcfe59fa86a5aa483d0933f805b983e33799153e91590b3b43a4a612d71ecdc",
+          "sha256": "fc808981cb8b369d15b3046f41c875f4ab59c86edc513474e40a00d881b080ae",
+          "sha1": "3ad75b8c271a0efc1eb08e0ad144ffae965ef44f",
+          "md5": "989b58d9a8b79f67098fa2eb0c79638b"
+        }
+      ]
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-jvm-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_starprnt-jvm-2.4.3-SNAPSHOT-sources.jar",
+          "size": 4721,
+          "sha512": "e84d2bfb34074d6942325bec52a5d0c0f7b4c435760f8a9fffc4baeab07b7537d4b4ba38da996fd2937959f1511307a52efb246815554b965207ff249c5fc9c1",
+          "sha256": "e1bd29f2de16f179f2af63d5698ab7591bb872b45b329553d739a2b639f8af05",
+          "sha1": "bdcf19b38636d60df73cfee322e1f83a9b82d5df",
+          "md5": "a6841e03356787be5acfe4c288b6b0dd"
+        }
+      ]
+    }
+  ]
+}

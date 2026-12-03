@@ -1,0 +1,137 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-cpcl/2.4.3-SNAPSHOT/kmp_printer-cpcl-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-cpcl",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-js-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_cpcl-js-2.4.3-SNAPSHOT.klib",
+          "size": 20900,
+          "sha512": "99ac20d483b5ce6e4b587d63701dd867ad611c7928ac792e899f7ec05ba5570cf20548bd65371be4b305f472eb63531f4ee770cfdca69108abb1fd3c54f2725a",
+          "sha256": "fa1de5c6da2e80df189cfecacfd0d4a5fe5987a1bcb0e05b604830992d3795ec",
+          "sha1": "1dc5b9295c3b252d6addeef9bf665caf0e4fa985",
+          "md5": "8ad563614544976e7f1aa7ee90438358"
+        }
+      ]
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-js-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_cpcl-js-2.4.3-SNAPSHOT.klib",
+          "size": 20900,
+          "sha512": "99ac20d483b5ce6e4b587d63701dd867ad611c7928ac792e899f7ec05ba5570cf20548bd65371be4b305f472eb63531f4ee770cfdca69108abb1fd3c54f2725a",
+          "sha256": "fa1de5c6da2e80df189cfecacfd0d4a5fe5987a1bcb0e05b604830992d3795ec",
+          "sha1": "1dc5b9295c3b252d6addeef9bf665caf0e4fa985",
+          "md5": "8ad563614544976e7f1aa7ee90438358"
+        }
+      ]
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-js-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_cpcl-js-2.4.3-SNAPSHOT-sources.jar",
+          "size": 4385,
+          "sha512": "0bb80a9f3178b295e24cf8b4c08b53cb0089d12a0697d3be6fc51122ea802592f9ff3ac65d0afa4436f42d60b880a9ee7cde8ea416b140f33d1611f1e87733e5",
+          "sha256": "2ed2445581c6ede6edb22aba442e9404c08d3508de1f134869e5126dc3f8ce74",
+          "sha1": "18377bcc133e7ac1f0c6e67ff2d68f2c51ae00b6",
+          "md5": "fe3e68234e43cf9f731e630ad90fbd27"
+        }
+      ]
+    }
+  ]
+}

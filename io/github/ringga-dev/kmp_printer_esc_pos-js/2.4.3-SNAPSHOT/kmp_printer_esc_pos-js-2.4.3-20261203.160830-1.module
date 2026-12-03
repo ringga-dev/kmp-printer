@@ -1,0 +1,144 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-esc_pos/2.4.3-SNAPSHOT/kmp_printer-esc_pos-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-esc_pos",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-esc_pos-js-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_esc_pos-js-2.4.3-SNAPSHOT.klib",
+          "size": 221482,
+          "sha512": "cbe08e26964dabb9d1ac79eb7d43dc86b4804759348e98b9a02a1d720d12ba7f4562a505d9ca278a3448ea344555df9e923f9b20886149109e6b0726cf681298",
+          "sha256": "3bae90d57139dc752fe3d58f24b22fc45bdfa11091b6adedffee554416fec28f",
+          "sha1": "ec8803ed914df0589f730caae9bd38b73db33726",
+          "md5": "6916797b54122c3b4b27887ebb71a7a3"
+        }
+      ]
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-datetime",
+          "version": {
+            "requires": "0.7.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-esc_pos-js-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_esc_pos-js-2.4.3-SNAPSHOT.klib",
+          "size": 221482,
+          "sha512": "cbe08e26964dabb9d1ac79eb7d43dc86b4804759348e98b9a02a1d720d12ba7f4562a505d9ca278a3448ea344555df9e923f9b20886149109e6b0726cf681298",
+          "sha256": "3bae90d57139dc752fe3d58f24b22fc45bdfa11091b6adedffee554416fec28f",
+          "sha1": "ec8803ed914df0589f730caae9bd38b73db33726",
+          "md5": "6916797b54122c3b4b27887ebb71a7a3"
+        }
+      ]
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-esc_pos-js-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_esc_pos-js-2.4.3-SNAPSHOT-sources.jar",
+          "size": 44756,
+          "sha512": "e4ea35eb20f8faa93be971facf3af5da1d80be16dbec9866c7fa15082a0a028110d2a209396756b95ba18e782291c5315eb742f0d44a2522ca9d6de169b8e84e",
+          "sha256": "69c0e234a4e1fd644e6a6d316eb4f1ce9d6ecfd3ec55a23a126e09dbbf12f32d",
+          "sha1": "364264decb395965e2d97c9278cb134ea58cf755",
+          "md5": "2962071a6af2cd18e77ffdcf8f13debc"
+        }
+      ]
+    }
+  ]
+}
