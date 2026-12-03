@@ -1,0 +1,116 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer/2.4.2/kmp_printer-2.4.2.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer",
+    "version": "2.4.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-wasm-js-2.4.2.klib",
+          "url": "kmp_printer-wasm-js-2.4.2.klib",
+          "size": 563863,
+          "sha512": "2b32abb448add267356b29f7d537c648dc65594234a7428180ff370de132bb034b08179add6bc4e77869a6e87d2ae7766b7d8b28f0b3b1adf056916fd9cd1d6d",
+          "sha256": "7a8bd76f9f20d4e8e1b14978c3be0b575629e10207e9a1f1f97035822becd0ce",
+          "sha1": "8b4946b7b13f722816c4a2e26874a5615ebb6220",
+          "md5": "02461a1c3002f3d1de1d158587c5bb93"
+        }
+      ]
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-datetime",
+          "version": {
+            "requires": "0.7.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-wasm-js-2.4.2.klib",
+          "url": "kmp_printer-wasm-js-2.4.2.klib",
+          "size": 563863,
+          "sha512": "2b32abb448add267356b29f7d537c648dc65594234a7428180ff370de132bb034b08179add6bc4e77869a6e87d2ae7766b7d8b28f0b3b1adf056916fd9cd1d6d",
+          "sha256": "7a8bd76f9f20d4e8e1b14978c3be0b575629e10207e9a1f1f97035822becd0ce",
+          "sha1": "8b4946b7b13f722816c4a2e26874a5615ebb6220",
+          "md5": "02461a1c3002f3d1de1d158587c5bb93"
+        }
+      ]
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-wasm-js-2.4.2-sources.jar",
+          "url": "kmp_printer-wasm-js-2.4.2-sources.jar",
+          "size": 197231,
+          "sha512": "aa1848295f0fb8a7e3e48975c9454555aed2c070f905efece8b6102034b754fac10933842743c9ead4ab328b8d11b8289287951d4296a018c92ec01bdf0bf12e",
+          "sha256": "2b53c80d70e916957713be0d0c73f0144384c9cdf91b05847bd946d6b18a14d4",
+          "sha1": "6eeb039132ce4d5c07fa010d8c20b92f39a00b61",
+          "md5": "2ec699c829ab716c4a24aa63c31d3a37"
+        }
+      ]
+    }
+  ]
+}
