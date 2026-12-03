@@ -8,7 +8,12 @@ import ngga.ring.printer.model.PrintFileType
 import ngga.ring.printer.model.QRCodeLevel
 import ngga.ring.printer.model.BarcodeType
 import ngga.ring.printer.model.HeatConfig
+import ngga.ring.printer.model.NvCachedLogo
+import ngga.ring.printer.model.NvImageMode
+import ngga.ring.printer.model.NvStorageMode
 import ngga.ring.printer.model.PrintQuality
+import ngga.ring.printer.model.nvKeyCodes
+import ngga.ring.printer.util.template.ReceiptTemplate
 import kotlin.math.roundToInt
 
 /**
@@ -66,6 +71,7 @@ class ESCPosCommandBuilder(
 
     private val buffer = mutableListOf<Byte>()
     private val previewBlocks = mutableListOf<PreviewBlock>()
+    private val nvLogoCache = mutableMapOf<Int, NvCachedLogo>()
     private var hardwareTotalDots = 0
     private var currentWidthMultiplier = 1
     private var currentHeightMultiplier = 1
@@ -73,6 +79,29 @@ class ESCPosCommandBuilder(
     private var isUnderline = false
     private var isInverted = false
     private var currentAlignment = TextAlignment.LEFT
+
+    /**
+     * Applies a [ReceiptTemplate] into this ESC/POS command builder synchronously.
+     */
+    fun applyTemplate(
+        template: ReceiptTemplate,
+        variables: Map<String, String> = emptyMap()
+    ): ESCPosCommandBuilder {
+        template.render(this, variables)
+        return this
+    }
+
+    /**
+     * Applies a [ReceiptTemplate] into this ESC/POS command builder, including
+     * Base64-encoded image files decoded asynchronously.
+     */
+    suspend fun applyTemplateAsync(
+        template: ReceiptTemplate,
+        variables: Map<String, String> = emptyMap()
+    ): ESCPosCommandBuilder {
+        template.renderAsync(this, variables)
+        return this
+    }
 
     /**
      * Returns all collected ESC/POS bytes as a ByteArray.
@@ -1039,15 +1068,136 @@ class ESCPosCommandBuilder(
     }
 
     /**
-     * Prints an NV bit image (FS p n m).
+     * Attaches an in-memory NV logo cache (usually managed by [KmpPrinter] or [PrinterSession])
+     * so [printNvLogo] can automatically fall back to raster printing if NV RAM is unsupported.
+     */
+    fun attachNvLogoCache(cache: Map<Int, NvCachedLogo>): ESCPosCommandBuilder {
+        nvLogoCache.clear()
+        nvLogoCache.putAll(cache)
+        return this
+    }
+
+    /**
+     * Prints a previously stored NV bit image (`FS p n m`).
      * @param n NV image index (defined in printer memory).
      * @param mode 0: Normal, 1: Double-width, 2: Double-height, 3: Quadruple.
      */
     fun printNVImage(n: Int, mode: Int = 0): ESCPosCommandBuilder {
         previewBlocks.add(PreviewBlock.SystemCommand("NV IMAGE", "#$n mode=$mode"))
-        writeRaw(0x1C, 0x70, n, mode.coerceIn(0, 3))
+        writeRaw(0x1C, 0x70, n.coerceIn(1, 255), mode.coerceIn(0, 3))
         return this
     }
+
+    /**
+     * Registers a pre-packed 1-bit raster logo into printer NV memory (`FS q` or `GS ( L`)
+     * and stores it in this builder's local fallback cache.
+     */
+    fun registerNvImage(
+        key: Int = 1,
+        rasterBytes: ByteArray,
+        width: Int,
+        height: Int,
+        storageMode: NvStorageMode = NvStorageMode.LEGACY_FS
+    ): ESCPosCommandBuilder {
+        val slot = key.coerceIn(1, 255)
+        nvLogoCache[slot] = NvCachedLogo(
+            key = slot,
+            rasterBytes = rasterBytes,
+            width = width,
+            height = height,
+            storageMode = storageMode,
+            nvSupported = storageMode != NvStorageMode.RASTER_FALLBACK
+        )
+        when (storageMode) {
+            NvStorageMode.LEGACY_FS -> {
+                previewBlocks.add(PreviewBlock.SystemCommand("DEFINE NV", "#$slot ${width}x${height}"))
+                writeBytes(NVGraphicsHelper.defineNVBitImageFromRaster(rasterBytes, width, height))
+            }
+            NvStorageMode.GS_L -> {
+                val (kc1, kc2) = nvKeyCodes(slot)
+                previewBlocks.add(PreviewBlock.SystemCommand("DEFINE GRAPHIC", "#$slot ${width}x${height}"))
+                writeBytes(NVGraphicsHelper.defineDownloadGraphicsFromRaster(rasterBytes, width, height, kc1, kc2))
+            }
+            NvStorageMode.RASTER_FALLBACK -> {
+                // No NV flash write needed; kept in memory for raster fallback printing.
+            }
+        }
+        return this
+    }
+
+    /**
+     * Registers a grayscale logo into printer NV memory (`FS q` or `GS ( L`).
+     */
+    fun registerNvImage(
+        key: Int = 1,
+        grayscale: IntArray,
+        width: Int,
+        height: Int,
+        autoScale: Boolean = true,
+        threshold: Int = 128,
+        storageMode: NvStorageMode = NvStorageMode.LEGACY_FS
+    ): ESCPosCommandBuilder {
+        val (finalPixels, finalW, finalH) = if (autoScale && width != config.paperWidthDots) {
+            ImageScaler.scaleToFit(grayscale, width, height, config.paperWidthDots)
+        } else {
+            Triple(grayscale, width, height)
+        }
+        val packed = ESCPosImageHelper.packGrayscaleToRaster(finalPixels, finalW, finalH, threshold)
+        return registerNvImage(key, packed, finalW, finalH, storageMode)
+    }
+
+    /**
+     * Prints a cached NV logo by [key] (`FS p` or `GS ( L`), automatically falling back
+     * to direct bitonal raster printing (`GS v 0`) if the cached entry indicates NV RAM
+     * is unsupported by the printer firmware.
+     */
+    fun printNvLogo(
+        key: Int = 1,
+        mode: NvImageMode = NvImageMode.NORMAL,
+        storageMode: NvStorageMode? = null,
+        center: Boolean = true,
+        fallbackToRaster: Boolean = true
+    ): ESCPosCommandBuilder {
+        val slot = key.coerceIn(1, 255)
+        val cached = nvLogoCache[slot]
+        val resolvedMode = storageMode ?: cached?.storageMode ?: NvStorageMode.LEGACY_FS
+
+        if (cached != null && fallbackToRaster &&
+            (!cached.nvSupported || resolvedMode == NvStorageMode.RASTER_FALLBACK)
+        ) {
+            return image(cached.rasterBytes, cached.width, cached.height, center)
+        }
+
+        if (center) alignCenter()
+        when (resolvedMode) {
+            NvStorageMode.LEGACY_FS -> printNVImage(slot, mode.code)
+            NvStorageMode.GS_L -> {
+                previewBlocks.add(PreviewBlock.SystemCommand("PRINT GRAPHIC", "#$slot mode=${mode.name}"))
+                writeBytes(NVGraphicsHelper.printDownloadGraphicsForSlot(slot, mode.code))
+            }
+            NvStorageMode.RASTER_FALLBACK -> {
+                if (cached != null) {
+                    if (center) alignLeft()
+                    return image(cached.rasterBytes, cached.width, cached.height, center)
+                }
+                // No cached raster available — try legacy FS p as last resort
+                printNVImage(slot, mode.code)
+            }
+        }
+        if (center) alignLeft()
+        return this
+    }
+
+    /**
+     * Convenience alias matching [printNvLogo] for callers migrating from `printNvImage`.
+     */
+    fun printNvImage(
+        key: Int = 1,
+        mode: NvImageMode = NvImageMode.NORMAL,
+        storageMode: NvStorageMode? = null,
+        center: Boolean = false,
+        fallbackToRaster: Boolean = true
+    ): ESCPosCommandBuilder = printNvLogo(key, mode, storageMode, center, fallbackToRaster)
 
     /**
      * Defines (stores) an NV bit image in the printer's non-volatile memory.
@@ -1080,6 +1230,7 @@ class ESCPosCommandBuilder(
      * Deletes all NV bit images from the printer's non-volatile memory.
      */
     fun deleteNVBitImages(): ESCPosCommandBuilder {
+        nvLogoCache.clear()
         previewBlocks.add(PreviewBlock.SystemCommand("DELETE NV", "All"))
         writeBytes(NVGraphicsHelper.deleteAllNVBitImages())
         return this

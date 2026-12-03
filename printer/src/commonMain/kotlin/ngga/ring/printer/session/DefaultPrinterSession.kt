@@ -15,6 +15,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ngga.ring.printer.manager.PrinterConnector
 import ngga.ring.printer.manager.PrinterStatusMonitor
+import ngga.ring.printer.model.NvStorageMode
 import ngga.ring.printer.model.PrintStatus
 import ngga.ring.printer.model.PrinterConfig
 import ngga.ring.printer.model.PrinterErrorCode
@@ -23,6 +24,7 @@ import ngga.ring.printer.util.ConnectionState
 import ngga.ring.printer.util.PrinterLogger
 import ngga.ring.printer.util.ReconnectPolicy
 import ngga.ring.printer.util.escpos.ESCPosCommandBuilder
+import ngga.ring.printer.util.escpos.NvLogoCoordinator
 
 /**
  * Thread-safe default implementation of [PrinterSession] with exponential backoff retry,
@@ -50,6 +52,7 @@ class DefaultPrinterSession(
     // Offline print queue — stores pending print jobs while disconnected
     private val pendingQueue = mutableListOf<PendingPrintJob>()
     private val queueMutex = Mutex()
+    private val nvLogoCoordinator = NvLogoCoordinator()
 
     private data class PendingPrintJob(
         val data: ByteArray,
@@ -80,7 +83,9 @@ class DefaultPrinterSession(
 
     override suspend fun print(block: ESCPosCommandBuilder.() -> Unit): Flow<PrintStatus> = flow {
         emit(PrintStatus.Processing)
-        val builder = ESCPosCommandBuilder.fromPrinterConfig(config).initialize()
+        val builder = ESCPosCommandBuilder.fromPrinterConfig(config)
+            .attachNvLogoCache(nvLogoCoordinator.snapshotFor(config))
+            .initialize()
         builder.block()
         printRaw(builder.build()).collect { status ->
             emit(status)
@@ -159,6 +164,46 @@ class DefaultPrinterSession(
     override suspend fun beep(count: Int, duration: Int): Boolean {
         val builder = ESCPosCommandBuilder.fromPrinterConfig(config).beep(count, duration)
         return sendData(builder.build())
+    }
+
+    override fun registerNvLogo(
+        key: Int,
+        imageBytes: ByteArray,
+        storageMode: NvStorageMode,
+        fallbackToRaster: Boolean
+    ): Flow<PrintStatus> {
+        return nvLogoCoordinator.registerFromImageBytes(
+            config = config,
+            key = key,
+            imageBytes = imageBytes,
+            storageMode = storageMode,
+            fallbackToRaster = fallbackToRaster,
+            dispatchRaw = { bytes -> printRaw(bytes) }
+        )
+    }
+
+    override fun registerNvLogoRaster(
+        key: Int,
+        rasterBytes: ByteArray,
+        width: Int,
+        height: Int,
+        storageMode: NvStorageMode,
+        fallbackToRaster: Boolean
+    ): Flow<PrintStatus> {
+        return nvLogoCoordinator.registerFromRaster(
+            config = config,
+            key = key,
+            rasterBytes = rasterBytes,
+            width = width,
+            height = height,
+            storageMode = storageMode,
+            fallbackToRaster = fallbackToRaster,
+            dispatchRaw = { bytes -> printRaw(bytes) }
+        )
+    }
+
+    override suspend fun markNvUnsupported() {
+        nvLogoCoordinator.markNvUnsupported(config)
     }
 
     override suspend fun queryStatus(): PrinterStatus = mutex.withLock {

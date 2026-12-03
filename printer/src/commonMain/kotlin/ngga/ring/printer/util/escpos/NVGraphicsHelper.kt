@@ -8,9 +8,21 @@ package ngga.ring.printer.util.escpos
  * ESC/POS Commands Used:
  * - FS q n [xL xH yL yH d1...dk]... — Define NV bit images
  * - FS p n m — Print NV bit image
- * - FS ( L — Define/print download graphics (newer printers)
+ * - GS ( L — Define/print download graphics (newer printers)
  */
 object NVGraphicsHelper {
+
+    /**
+     * Maps a 1-based logo slot key (1..255) to deterministic printable ASCII key codes
+     * `(kc1, kc2)` for `GS ( L` commands (`'0'..'F'` hex digits).
+     */
+    fun keyCodesForSlot(key: Int): Pair<Int, Int> {
+        val clamped = key.coerceIn(1, 255)
+        val hexChars = "0123456789ABCDEF"
+        val kc1 = hexChars[(clamped ushr 4) and 0x0F].code
+        val kc2 = hexChars[clamped and 0x0F].code
+        return kc1 to kc2
+    }
 
     /**
      * Generates the byte sequence to define one or more NV bit images.
@@ -26,6 +38,19 @@ object NVGraphicsHelper {
         images: List<Triple<IntArray, Int, Int>>,
         threshold: Int = 128
     ): ByteArray {
+        val packedImages = images.map { (grayscale, width, height) ->
+            val packed = ESCPosImageHelper.packGrayscaleToRaster(grayscale, width, height, threshold)
+            Triple(packed, width, height)
+        }
+        return defineNVBitImagesFromRaster(packedImages)
+    }
+
+    /**
+     * Generates `FS q` command bytes from pre-packed 1-bit raster payloads.
+     */
+    fun defineNVBitImagesFromRaster(
+        images: List<Triple<ByteArray, Int, Int>>
+    ): ByteArray {
         val buffer = mutableListOf<Byte>()
 
         // FS q n
@@ -33,7 +58,7 @@ object NVGraphicsHelper {
         buffer.add(0x71.toByte()) // q
         buffer.add(images.size.coerceIn(1, 255).toByte()) // n
 
-        for ((grayscale, width, height) in images) {
+        for ((packed, width, height) in images) {
             // xL xH — width in bytes (width / 8)
             val widthBytes = (width + 7) / 8
             buffer.add((widthBytes % 256).toByte())
@@ -43,8 +68,6 @@ object NVGraphicsHelper {
             buffer.add((height % 256).toByte())
             buffer.add((height / 256).toByte())
 
-            // Pack pixel data
-            val packed = ESCPosImageHelper.packGrayscaleToRaster(grayscale, width, height, threshold)
             packed.forEach { buffer.add(it) }
         }
 
@@ -69,6 +92,17 @@ object NVGraphicsHelper {
         threshold: Int = 128
     ): ByteArray {
         return defineNVBitImages(listOf(Triple(grayscale, width, height)), threshold)
+    }
+
+    /**
+     * Generates `FS q` command bytes for a single pre-packed 1-bit raster image.
+     */
+    fun defineNVBitImageFromRaster(
+        rasterBytes: ByteArray,
+        width: Int,
+        height: Int
+    ): ByteArray {
+        return defineNVBitImagesFromRaster(listOf(Triple(rasterBytes, width, height)))
     }
 
     /**
@@ -128,12 +162,24 @@ object NVGraphicsHelper {
         keyCode2: Int = 0x20,
         threshold: Int = 128
     ): ByteArray {
-        val buffer = mutableListOf<Byte>()
-        val widthBytes = (width + 7) / 8
         val packed = ESCPosImageHelper.packGrayscaleToRaster(grayscale, width, height, threshold)
+        return defineDownloadGraphicsFromRaster(packed, width, height, keyCode1, keyCode2)
+    }
+
+    /**
+     * Generates `GS ( L` define graphics bytes from a pre-packed 1-bit raster payload.
+     */
+    fun defineDownloadGraphicsFromRaster(
+        rasterBytes: ByteArray,
+        width: Int,
+        height: Int,
+        keyCode1: Int = 0x20,
+        keyCode2: Int = 0x20
+    ): ByteArray {
+        val buffer = mutableListOf<Byte>()
 
         // Data length: fn(30) + kc1 + kc2 + b + xL + xH + yL + yH + data
-        val dataLen = 10 + packed.size
+        val dataLen = 10 + rasterBytes.size
         val pL = dataLen % 256
         val pH = dataLen / 256
 
@@ -158,7 +204,7 @@ object NVGraphicsHelper {
         buffer.add((height % 256).toByte())
         buffer.add((height / 256).toByte())
 
-        packed.forEach { buffer.add(it) }
+        rasterBytes.forEach { buffer.add(it) }
 
         return buffer.toByteArray()
     }
@@ -166,11 +212,13 @@ object NVGraphicsHelper {
     /**
      * Generates the print command for download graphics.
      *
-     * GS ( L pL pH 30 45 kc1 kc2
+     * GS ( L pL pH 30 45 kc1 kc2 x y
      */
     fun printDownloadGraphics(
         keyCode1: Int = 0x20,
-        keyCode2: Int = 0x20
+        keyCode2: Int = 0x20,
+        xScale: Int = 1,
+        yScale: Int = 1
     ): ByteArray {
         return byteArrayOf(
             0x1D.toByte(), // GS
@@ -182,8 +230,21 @@ object NVGraphicsHelper {
             0x45.toByte(), // fn2 = 69 (Print)
             keyCode1.toByte(),
             keyCode2.toByte(),
-            0x01.toByte(), // x (scale x)
-            0x01.toByte()  // y (scale y)
+            xScale.coerceIn(1, 2).toByte(), // x (scale x)
+            yScale.coerceIn(1, 2).toByte()  // y (scale y)
         )
+    }
+
+    /**
+     * Convenience wrapper to print `GS ( L` graphics using a numeric slot key and [ngga.ring.printer.model.NvImageMode].
+     */
+    fun printDownloadGraphicsForSlot(
+        key: Int,
+        mode: Int = 0
+    ): ByteArray {
+        val (kc1, kc2) = keyCodesForSlot(key)
+        val xScale = if (mode == 1 || mode == 3) 2 else 1
+        val yScale = if (mode == 2 || mode == 3) 2 else 1
+        return printDownloadGraphics(kc1, kc2, xScale, yScale)
     }
 }

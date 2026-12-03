@@ -8,14 +8,14 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.1.x-blueviolet?style=flat&logo=kotlin)](https://kotlinlang.org)
 [![CI](https://img.shields.io/github/actions/workflow/status/ringga-dev/kmp-printer/ci.yml?style=flat&logo=githubactions&label=CI)](https://github.com/ringga-dev/kmp-printer/actions/workflows/ci.yml)
 
-A single unified API for thermal printer discovery, connection, ESC/POS receipt building, and status monitoring — across **Android, iOS, JVM/Desktop, and JS**.
+A single unified API for thermal printer discovery, connection, ESC/POS receipt building, and status monitoring — across **Android, iOS, JVM/Desktop, JS, and WasmJS**.
 
 
 ---
 
 ## ✨ Features
 
-- ✅ **Multiplatform** — Android, iOS, JVM/Desktop, JS
+- ✅ **Multiplatform** — Android, iOS, JVM/Desktop, JS, WasmJS
 - ✅ **Multiple Transports** — Bluetooth Classic, BLE, USB, Network TCP, Serial, Virtual
 - ✅ **ESC/POS Receipt DSL** — text styling, alignment, tables, dividers, images, barcodes, QR codes
 - ✅ **Flow-based Discovery** — reactive printer scanning via Kotlin coroutines
@@ -34,7 +34,7 @@ A single unified API for thermal printer discovery, connection, ESC/POS receipt 
 | **Android** | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **iOS** | ❌ | ✅ | ❌ | ✅ | ✅ |
 | **JVM/Desktop** | ✅ OS serial/queue | ✅ BlueZ helper | ✅ raw USB/serial | ✅ | ⚠️ Transport dependent |
-| **Web (JS)** | ❌ Not supported | ✅ (Chrome WebBLE) | ✅ (WebUSB) | ❌ Not supported | ⚠️ Browser dependent |
+| **Web (JS / WasmJS)** | ❌ Not supported | ✅ (Chrome WebBLE) | ✅ (WebUSB) | ❌ Not supported | ⚠️ Browser dependent |
 
 > Support depends on printer firmware, OS APIs, browser capabilities, and hardware transport. See [Transport Support](docs/TRANSPORT_SUPPORT.md) for details.
 
@@ -65,10 +65,10 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Core Engine
-            implementation("io.github.ringga-dev:kmp_printer:2.4.1")
+            implementation("io.github.ringga-dev:kmp_printer:2.4.2")
             
             // Optional: Compose Multiplatform UI Components (Adaptive & Zero-Bloat)
-            implementation("io.github.ringga-dev:kmp_printer-ui:2.4.1")
+            implementation("io.github.ringga-dev:kmp_printer-ui:2.4.2")
         }
     }
 }
@@ -80,14 +80,14 @@ kotlin {
 > <dependency>
 >     <groupId>io.github.ringga-dev</groupId>
 >     <artifactId>kmp_printer</artifactId>
->     <version>2.4.1</version>
+>     <version>2.4.2</version>
 > </dependency>
 >
 > <!-- UI Components -->
 > <dependency>
 >     <groupId>io.github.ringga-dev</groupId>
 >     <artifactId>kmp_printer-ui</artifactId>
->     <version>2.4.1</version>
+>     <version>2.4.2</version>
 > </dependency>
 > ```
 > *Available on Maven Central — no extra repository needed.*

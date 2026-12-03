@@ -2,6 +2,7 @@ package ngga.ring.printer.session
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import ngga.ring.printer.model.NvStorageMode
 import ngga.ring.printer.model.PrintStatus
 import ngga.ring.printer.model.PrinterConfig
 import ngga.ring.printer.model.PrinterStatus
@@ -61,6 +62,33 @@ interface PrinterSession {
      * @return true if command was sent successfully.
      */
     suspend fun beep(count: Int = 1, duration: Int = 1): Boolean
+
+    /**
+     * Registers a logo image (PNG/JPEG/BMP/GIF/WebP) into printer NV memory with raster fallback caching.
+     */
+    fun registerNvLogo(
+        key: Int = 1,
+        imageBytes: ByteArray,
+        storageMode: NvStorageMode = NvStorageMode.LEGACY_FS,
+        fallbackToRaster: Boolean = true
+    ): Flow<PrintStatus>
+
+    /**
+     * Registers pre-packed 1-bit raster bytes into printer NV memory with raster fallback caching.
+     */
+    fun registerNvLogoRaster(
+        key: Int = 1,
+        rasterBytes: ByteArray,
+        width: Int,
+        height: Int,
+        storageMode: NvStorageMode = NvStorageMode.LEGACY_FS,
+        fallbackToRaster: Boolean = true
+    ): Flow<PrintStatus>
+
+    /**
+     * Marks NV RAM as unsupported for this session so [ESCPosCommandBuilder.printNvLogo] falls back to raster printing.
+     */
+    suspend fun markNvUnsupported()
 
     /**
      * Queries printer hardware status once.

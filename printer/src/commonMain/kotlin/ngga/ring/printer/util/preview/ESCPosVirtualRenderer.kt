@@ -179,24 +179,43 @@ object ESCPosVirtualRenderer {
                                 }
                             }
                         }
-                        // GS ( k — QR Code or PDF417 or DataMatrix
+                        // GS ( k — QR Code or PDF417 or DataMatrix, and GS ( L — Graphics / NV Logo
                         0x28 -> {
-                            if (i + 1 < data.size && data[i + 1].toInt() and 0xFF == 0x6B) {
-                                i++ // skip 0x6B
-                                if (i + 2 < data.size) {
-                                    val pL = data[++i].toInt() and 0xFF
-                                    val pH = data[++i].toInt() and 0xFF
-                                    val paramLen = pL + (pH shl 8)
-                                    // Check if this is a QR print command (31 51 30)
-                                    if (paramLen == 3 && i + 3 < data.size) {
-                                        val fn1 = data[i + 1].toInt() and 0xFF
-                                        val fn2 = data[i + 2].toInt() and 0xFF
-                                        val fn3 = data[i + 3].toInt() and 0xFF
-                                        if (fn1 == 0x31 && fn2 == 0x51 && fn3 == 0x30) {
-                                            lines.add(VirtualLine(content = "[QR CODE]", type = LineType.QR_CODE, alignment = alignment))
+                            if (i + 1 < data.size) {
+                                val sub = data[i + 1].toInt() and 0xFF
+                                if (sub == 0x6B) {
+                                    i++ // skip 0x6B
+                                    if (i + 2 < data.size) {
+                                        val pL = data[++i].toInt() and 0xFF
+                                        val pH = data[++i].toInt() and 0xFF
+                                        val paramLen = pL + (pH shl 8)
+                                        // Check if this is a QR print command (31 51 30)
+                                        if (paramLen == 3 && i + 3 < data.size) {
+                                            val fn1 = data[i + 1].toInt() and 0xFF
+                                            val fn2 = data[i + 2].toInt() and 0xFF
+                                            val fn3 = data[i + 3].toInt() and 0xFF
+                                            if (fn1 == 0x31 && fn2 == 0x51 && fn3 == 0x30) {
+                                                lines.add(VirtualLine(content = "[QR CODE]", type = LineType.QR_CODE, alignment = alignment))
+                                            }
                                         }
+                                        i += paramLen // skip params
                                     }
-                                    i += paramLen // skip params
+                                } else if (sub == 0x4C) {
+                                    i++ // skip 0x4C
+                                    if (i + 2 < data.size) {
+                                        val pL = data[++i].toInt() and 0xFF
+                                        val pH = data[++i].toInt() and 0xFF
+                                        val paramLen = pL + (pH shl 8)
+                                        if (paramLen >= 4 && i + 4 < data.size) {
+                                            val fn = data[i + 2].toInt() and 0xFF
+                                            if (fn == 0x45) {
+                                                val kc1 = (data[i + 3].toInt() and 0xFF).toChar()
+                                                val kc2 = (data[i + 4].toInt() and 0xFF).toChar()
+                                                lines.add(VirtualLine(content = "[NV GRAPHIC $kc1$kc2]", type = LineType.IMAGE, alignment = alignment))
+                                            }
+                                        }
+                                        i += paramLen
+                                    }
                                 }
                             }
                         }
@@ -243,6 +262,23 @@ object ESCPosVirtualRenderer {
                                 val n = data[++i].toInt() and 0xFF
                                 val mode = data[++i].toInt() and 0xFF
                                 lines.add(VirtualLine(content = "[NV IMAGE #$n mode=$mode]", type = LineType.IMAGE, alignment = alignment))
+                            }
+                        }
+                        // FS q — Define NV bit images (skip count + each image payload)
+                        0x71 -> {
+                            if (i + 1 < data.size) {
+                                val count = data[++i].toInt() and 0xFF
+                                repeat(count) {
+                                    if (i + 4 < data.size) {
+                                        val xL = data[++i].toInt() and 0xFF
+                                        val xH = data[++i].toInt() and 0xFF
+                                        val yL = data[++i].toInt() and 0xFF
+                                        val yH = data[++i].toInt() and 0xFF
+                                        val widthBytes = xL + (xH shl 8)
+                                        val heightDots = yL + (yH shl 8)
+                                        i += widthBytes * heightDots
+                                    }
+                                }
                             }
                         }
                     }

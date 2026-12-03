@@ -9,12 +9,12 @@ import ngga.ring.printer.util.template.ReceiptTemplate
  */
 suspend fun PrinterConnector.printTemplate(
     template: ReceiptTemplate,
-    data: Map<String, String>
+    data: Map<String, String> = emptyMap()
 ): Boolean {
     if (!isConnected()) return false
     
     val builder = ESCPosCommandBuilder()
-    template.render(builder, data)
+    template.renderAsync(builder, data)
     
     return sendData(builder.build())
 }

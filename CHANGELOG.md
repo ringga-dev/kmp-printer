@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.2] — patch release
+
+### Added
+- **NV Image & Bitonal Logo Caching (Issue #8)**: Penambahan `NvImageMode`, `NvStorageMode` (`LEGACY_FS`, `GS_L`, `RASTER_FALLBACK`), `KmpPrinter.registerNvLogo` / `registerNvLogoRaster` / `markNvUnsupported`, `PrinterSession.registerNvLogo`, serta `ESCPosCommandBuilder.registerNvImage` / `printNvLogo` / `printNvImage` dengan fallback otomatis ke raster `GS v 0` apabila firmware tidak mendukung NV RAM.
+- **Built-in Standard POS Receipt Templates & Base64 Image (Issue #9)**: Penambahan model data dan template bawaan `ReceiptTemplate.Retail`, `ReceiptTemplate.RestaurantOrder`, `ReceiptTemplate.QueueTicket`, dan `ReceiptTemplate.ParkingTicket`, helper `ESCPosCommandBuilder.applyTemplate` / `applyTemplateAsync`, `KmpPrinter.printTemplate`, serta dukungan gambar Base64 (`data:image/...;base64,...` maupun raw raster) di `ReceiptTemplate.fromJson` / `fromMap`.
+- **Unified `webMain` Browser Drivers for JS & WasmJS (Issue #7)**: Menyatukan `WebUsbConnector`, `WebSerialConnector`, `WebBluetoothConnector`, `PrinterConnectorFactory`, `PrinterPlatformDiagnostics`, `PrinterPermissionManager`, `WebESCPosRenderer`, dan `ESCPosImageHelper` (`<canvas>` + `Blob` PNG/JPEG decoding) ke `webMain` dan `webTest`, sehingga target `wasmJs` memiliki paritas fitur browser penuh dengan target `js`.
+
 ## [2.4.1] — patch release
 
 ### Added

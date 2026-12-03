@@ -15,6 +15,8 @@ import ngga.ring.printer.usecase.PrintTestPageUseCase
 import ngga.ring.printer.util.PrinterLogEvent
 import ngga.ring.printer.util.PrinterLogger
 import ngga.ring.printer.util.escpos.ESCPosCommandBuilder
+import ngga.ring.printer.util.escpos.NvLogoCoordinator
+import ngga.ring.printer.util.template.ReceiptTemplate
 
 /**
  * The "Satu Pintu" (Single Entry Point) for the printer library.
@@ -42,6 +44,7 @@ class KmpPrinter(
     private val printTestPageUseCase = PrintTestPageUseCase(receiptService, printRawUseCase)
     private val discoverPrintersUseCase = DiscoverPrintersUseCase(repository)
     private val diagnosticsUseCase = GetPrinterDiagnosticsUseCase()
+    private val nvLogoCoordinator = NvLogoCoordinator()
 
     fun setLogger(logger: ((PrinterLogEvent) -> Unit)?) {
         PrinterLogger.setSink(logger)
@@ -237,7 +240,9 @@ class KmpPrinter(
         block: ESCPosCommandBuilder.() -> Unit
     ): Flow<PrintStatus> = flow {
         emit(PrintStatus.Processing)
-        val builder = newCommandBuilder(config).initialize()
+        val builder = newCommandBuilder(config)
+            .attachNvLogoCache(nvLogoCoordinator.snapshotFor(config))
+            .initialize()
         builder.block()
         
         printRaw(config, builder.build()).collect { status: PrintStatus ->
@@ -258,6 +263,127 @@ class KmpPrinter(
         block: ESCPosCommandBuilder.() -> Unit
     ): Flow<PrintStatus> {
         return print(device.toPrinterConfig(profile), block)
+    }
+
+    /**
+     * Prints a [ReceiptTemplate] (including built-in POS templates or JSON templates with Base64 images).
+     */
+    fun printTemplate(
+        config: PrinterConfig,
+        template: ReceiptTemplate,
+        variables: Map<String, String> = emptyMap()
+    ): Flow<PrintStatus> = flow {
+        emit(PrintStatus.Processing)
+        val builder = newCommandBuilder(config)
+            .attachNvLogoCache(nvLogoCoordinator.snapshotFor(config))
+        template.renderAsync(builder, variables)
+        printRaw(config, builder.build()).collect { status ->
+            emit(status)
+        }
+    }
+
+    fun printTemplate(
+        device: PrinterDevice,
+        template: ReceiptTemplate,
+        variables: Map<String, String> = emptyMap(),
+        profile: PrinterProfile = PrinterProfile.MM58
+    ): Flow<PrintStatus> = printTemplate(device.toPrinterConfig(profile), template, variables)
+
+    fun printTemplate(
+        config: PrinterConfig,
+        templateJson: String,
+        variables: Map<String, String> = emptyMap()
+    ): Flow<PrintStatus> = printTemplate(config, ReceiptTemplate.fromJson(templateJson), variables)
+
+    fun printTemplate(
+        device: PrinterDevice,
+        templateJson: String,
+        variables: Map<String, String> = emptyMap(),
+        profile: PrinterProfile = PrinterProfile.MM58
+    ): Flow<PrintStatus> = printTemplate(device.toPrinterConfig(profile), templateJson, variables)
+
+    /**
+     * Registers (caches) a logo image file (PNG/JPEG/BMP/GIF/WebP) into the printer's
+     * non-volatile (NV) memory for fast repeated printing via [ESCPosCommandBuilder.printNvLogo].
+     *
+     * Also keeps an in-memory bitonal raster copy so [print] automatically falls back to
+     * direct `GS v 0` raster printing if NV flash storage fails or is marked unsupported.
+     */
+    fun registerNvLogo(
+        config: PrinterConfig,
+        key: Int = 1,
+        imageBytes: ByteArray,
+        storageMode: NvStorageMode = NvStorageMode.LEGACY_FS,
+        fallbackToRaster: Boolean = true
+    ): Flow<PrintStatus> {
+        return nvLogoCoordinator.registerFromImageBytes(
+            config = config,
+            key = key,
+            imageBytes = imageBytes,
+            storageMode = storageMode,
+            fallbackToRaster = fallbackToRaster,
+            dispatchRaw = { bytes -> printRaw(config, bytes) }
+        )
+    }
+
+    fun registerNvLogo(
+        device: PrinterDevice,
+        key: Int = 1,
+        imageBytes: ByteArray,
+        profile: PrinterProfile = PrinterProfile.MM58,
+        storageMode: NvStorageMode = NvStorageMode.LEGACY_FS,
+        fallbackToRaster: Boolean = true
+    ): Flow<PrintStatus> {
+        return registerNvLogo(device.toPrinterConfig(profile), key, imageBytes, storageMode, fallbackToRaster)
+    }
+
+    fun registerNvLogo(
+        config: PrinterTransportConfig,
+        key: Int = 1,
+        imageBytes: ByteArray,
+        storageMode: NvStorageMode = NvStorageMode.LEGACY_FS,
+        fallbackToRaster: Boolean = true
+    ): Flow<PrintStatus> {
+        return registerNvLogo(config.toPrinterConfig(), key, imageBytes, storageMode, fallbackToRaster)
+    }
+
+    /**
+     * Registers pre-packed 1-bit raster bytes into printer NV memory and local fallback cache.
+     */
+    fun registerNvLogoRaster(
+        config: PrinterConfig,
+        key: Int = 1,
+        rasterBytes: ByteArray,
+        width: Int,
+        height: Int,
+        storageMode: NvStorageMode = NvStorageMode.LEGACY_FS,
+        fallbackToRaster: Boolean = true
+    ): Flow<PrintStatus> {
+        return nvLogoCoordinator.registerFromRaster(
+            config = config,
+            key = key,
+            rasterBytes = rasterBytes,
+            width = width,
+            height = height,
+            storageMode = storageMode,
+            fallbackToRaster = fallbackToRaster,
+            dispatchRaw = { bytes -> printRaw(config, bytes) }
+        )
+    }
+
+    /**
+     * Marks cached NV logos for [config] as unsupported by printer firmware so future
+     * [ESCPosCommandBuilder.printNvLogo] calls fall back to direct raster printing.
+     */
+    suspend fun markNvUnsupported(config: PrinterConfig) {
+        nvLogoCoordinator.markNvUnsupported(config)
+    }
+
+    /**
+     * Clears cached NV logo fallback entries (for [config], or all endpoints if `null`).
+     */
+    suspend fun clearNvLogoCache(config: PrinterConfig? = null) {
+        nvLogoCoordinator.clear(config)
     }
 
     /**

@@ -4,6 +4,8 @@ import ngga.ring.printer.util.escpos.ESCPosCommandBuilder
 import ngga.ring.printer.util.escpos.TextAlignment
 import ngga.ring.printer.model.BarcodeType
 import ngga.ring.printer.model.QRCodeLevel
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 /**
  * A declarative representation of a receipt element.
@@ -28,11 +30,36 @@ sealed class TemplateElement {
     data class Space(val lines: Int = 1) : TemplateElement()
 
     data class Image(
-        val bytes: ByteArray,
-        val width: Int,
-        val height: Int,
-        val alignment: TextAlignment = TextAlignment.CENTER
-    ) : TemplateElement()
+        val bytes: ByteArray = ByteArray(0),
+        val width: Int = 0,
+        val height: Int = 0,
+        val alignment: TextAlignment = TextAlignment.CENTER,
+        val encodedImageBytes: ByteArray? = null
+    ) : TemplateElement() {
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (other !is Image) return false
+            if (!bytes.contentEquals(other.bytes)) return false
+            if (width != other.width) return false
+            if (height != other.height) return false
+            if (alignment != other.alignment) return false
+            if (encodedImageBytes == null && other.encodedImageBytes != null) return false
+            if (encodedImageBytes != null && other.encodedImageBytes == null) return false
+            if (encodedImageBytes != null && other.encodedImageBytes != null &&
+                !encodedImageBytes.contentEquals(other.encodedImageBytes)
+            ) return false
+            return true
+        }
+
+        override fun hashCode(): Int {
+            var result = bytes.contentHashCode()
+            result = 31 * result + width
+            result = 31 * result + height
+            result = 31 * result + alignment.hashCode()
+            result = 31 * result + (encodedImageBytes?.contentHashCode() ?: 0)
+            return result
+        }
+    }
 
     data class Barcode(
         val data: String,
@@ -67,66 +94,97 @@ data class ReceiptTemplate(
     val elements: List<TemplateElement>
 ) {
     /**
-     * Renders the template into ESC/POS commands using the builder.
+     * Renders the template into ESC/POS commands synchronously.
+     * Supports raw raster [TemplateElement.Image] entries; for Base64-encoded PNG/JPEG/BMP/WebP
+     * images from JSON, use [renderAsync].
+     *
      * @param variables Map of placeholder to real value (e.g., "total" -> "$100")
      */
     fun render(builder: ESCPosCommandBuilder, variables: Map<String, String> = emptyMap()) {
         builder.initialize()
-        
         elements.forEach { element ->
-            when (element) {
-                is TemplateElement.Text -> {
-                    val finalContent = injectVariables(element.content, variables)
-                    builder.withAlignment(element.alignment) {
-                        withTextSize(element.width, element.height) {
-                            bold(element.isBold)
-                            line(finalContent)
-                        }
-                    }
-                }
-                is TemplateElement.KeyValue -> {
-                    val label = injectVariables(element.label, variables)
-                    val value = injectVariables(element.value, variables)
-                    builder.bold(element.isBold)
-                    builder.segmentedLine(label, value)
-                    builder.bold(false)
-                }
-                is TemplateElement.Divider -> {
-                    builder.divider(element.char)
-                }
-                is TemplateElement.Space -> {
-                    builder.feed(element.lines)
-                }
-                is TemplateElement.Image -> {
+            if (element is TemplateElement.Image) {
+                if (element.bytes.isNotEmpty() && element.width > 0 && element.height > 0) {
                     builder.image(element.bytes, element.width, element.height, element.alignment == TextAlignment.CENTER)
                 }
-                is TemplateElement.Barcode -> {
-                    val data = injectVariables(element.data, variables)
-                    builder.barcode(data, type = element.type, center = element.alignment == TextAlignment.CENTER)
-                }
-                is TemplateElement.QRCode -> {
-                    val data = injectVariables(element.data, variables)
-                    builder.qrCode(data, size = element.size, level = element.level, center = element.alignment == TextAlignment.CENTER)
-                }
-                is TemplateElement.Table -> {
-                    if (element.headers.isNotEmpty()) {
-                        val headers = element.headers.map { injectVariables(it, variables) }
-                        builder.tableRow(headers, element.weights, element.alignments, element.autoWrap)
-                    }
-                    element.rows.forEach { row ->
-                        val processedRow = row.map { injectVariables(it, variables) }
-                        builder.tableRow(processedRow, element.weights, element.alignments, element.autoWrap)
-                    }
-                }
-                is TemplateElement.Cut -> {
-                    builder.cut(element.full)
-                }
-                is TemplateElement.Feed -> {
-                    builder.feed(element.lines)
-                }
+            } else {
+                renderNonImageElement(builder, element, variables)
             }
         }
-        
+        appendDefaultCutIfNeeded(builder)
+    }
+
+    /**
+     * Renders the template into ESC/POS commands, including Base64-encoded image files
+     * (PNG/JPEG/BMP/GIF/WebP) via [ESCPosCommandBuilder.printImageFile].
+     */
+    suspend fun renderAsync(builder: ESCPosCommandBuilder, variables: Map<String, String> = emptyMap()) {
+        builder.initialize()
+        for (element in elements) {
+            if (element is TemplateElement.Image) {
+                val center = element.alignment == TextAlignment.CENTER
+                when {
+                    element.bytes.isNotEmpty() && element.width > 0 && element.height > 0 ->
+                        builder.image(element.bytes, element.width, element.height, center)
+                    element.encodedImageBytes != null && element.encodedImageBytes.isNotEmpty() ->
+                        builder.printImageFile(element.encodedImageBytes, center)
+                }
+            } else {
+                renderNonImageElement(builder, element, variables)
+            }
+        }
+        appendDefaultCutIfNeeded(builder)
+    }
+
+    private fun renderNonImageElement(
+        builder: ESCPosCommandBuilder,
+        element: TemplateElement,
+        variables: Map<String, String>
+    ) {
+        when (element) {
+            is TemplateElement.Text -> {
+                val finalContent = injectVariables(element.content, variables)
+                builder.withAlignment(element.alignment) {
+                    withTextSize(element.width, element.height) {
+                        bold(element.isBold)
+                        line(finalContent)
+                    }
+                }
+            }
+            is TemplateElement.KeyValue -> {
+                val label = injectVariables(element.label, variables)
+                val value = injectVariables(element.value, variables)
+                builder.bold(element.isBold)
+                builder.segmentedLine(label, value)
+                builder.bold(false)
+            }
+            is TemplateElement.Divider -> builder.divider(element.char)
+            is TemplateElement.Space -> builder.feed(element.lines)
+            is TemplateElement.Barcode -> {
+                val data = injectVariables(element.data, variables)
+                builder.barcode(data, type = element.type, center = element.alignment == TextAlignment.CENTER)
+            }
+            is TemplateElement.QRCode -> {
+                val data = injectVariables(element.data, variables)
+                builder.qrCode(data, size = element.size, level = element.level, center = element.alignment == TextAlignment.CENTER)
+            }
+            is TemplateElement.Table -> {
+                if (element.headers.isNotEmpty()) {
+                    val headers = element.headers.map { injectVariables(it, variables) }
+                    builder.tableRow(headers, element.weights, element.alignments, element.autoWrap)
+                }
+                element.rows.forEach { row ->
+                    val processedRow = row.map { injectVariables(it, variables) }
+                    builder.tableRow(processedRow, element.weights, element.alignments, element.autoWrap)
+                }
+            }
+            is TemplateElement.Cut -> builder.cut(element.full)
+            is TemplateElement.Feed -> builder.feed(element.lines)
+            is TemplateElement.Image -> Unit
+        }
+    }
+
+    private fun appendDefaultCutIfNeeded(builder: ESCPosCommandBuilder) {
         if (elements.none { it is TemplateElement.Cut }) {
             builder.feed(3)
             builder.cut()
@@ -142,6 +200,22 @@ data class ReceiptTemplate(
     }
 
     companion object {
+        /** Standard retail / minimarket receipt template. */
+        fun Retail(data: RetailReceiptData): ReceiptTemplate =
+            PosReceiptTemplateBuilder.buildRetail(data)
+
+        /** Standard kitchen / bar order ticket template. */
+        fun RestaurantOrder(data: RestaurantOrderData): ReceiptTemplate =
+            PosReceiptTemplateBuilder.buildRestaurantOrder(data)
+
+        /** Standard queue / counter ticket template. */
+        fun QueueTicket(data: QueueTicketData): ReceiptTemplate =
+            PosReceiptTemplateBuilder.buildQueueTicket(data)
+
+        /** Standard parking entry ticket template. */
+        fun ParkingTicket(data: ParkingTicketData): ReceiptTemplate =
+            PosReceiptTemplateBuilder.buildParkingTicket(data)
+
         /**
          * Parses a map structure containing "elements" (a List of Map<String, Any?>).
          */
@@ -183,12 +257,21 @@ data class ReceiptTemplate(
                 ?.toString()?.lowercase()?.trim() ?: return null
 
             return when (type) {
-                "text" -> {
-                    val content = elMap["content"]?.toString() ?: ""
-                    val alignment = parseAlignment(elMap["alignment"], default = TextAlignment.LEFT)
-                    val isBold = parseBoolean(elMap["isBold"] ?: elMap["bold"], default = false)
-                    val height = parseNumber(elMap["height"])?.toInt() ?: 1
-                    val width = parseNumber(elMap["width"])?.toInt() ?: 1
+                "text", "header" -> {
+                    val isHeader = type == "header"
+                    val content = (elMap["content"] ?: elMap["text"])?.toString() ?: ""
+                    val alignment = parseAlignment(
+                        elMap["alignment"] ?: elMap["align"],
+                        default = if (isHeader) TextAlignment.CENTER else TextAlignment.LEFT
+                    )
+                    val isBold = parseBoolean(elMap["isBold"] ?: elMap["bold"], default = isHeader)
+                    val sizeList = elMap["size"] as? List<*>
+                    val width = parseNumber(elMap["width"])?.toInt()
+                        ?: parseNumber(sizeList?.getOrNull(0))?.toInt()
+                        ?: if (isHeader) 2 else 1
+                    val height = parseNumber(elMap["height"])?.toInt()
+                        ?: parseNumber(sizeList?.getOrNull(1))?.toInt()
+                        ?: if (isHeader) 2 else 1
                     TemplateElement.Text(
                         content = content,
                         alignment = alignment,
@@ -284,19 +367,31 @@ data class ReceiptTemplate(
                     TemplateElement.Feed(lines = lines)
                 }
                 "image" -> {
-                    val bytes = when (val b = elMap["bytes"]) {
+                    val rawBytes = when (val b = elMap["bytes"]) {
                         is ByteArray -> b
                         is List<*> -> b.mapNotNull { (it as? Number)?.toByte() }.toByteArray()
                         else -> ByteArray(0)
                     }
+                    val base64Input = (elMap["base64"] ?: elMap["data"] ?: elMap["image"])?.toString()
+                    val decodedBase64 = base64Input?.let { decodeBase64Payload(it) }
                     val width = parseNumber(elMap["width"])?.toInt() ?: 0
                     val height = parseNumber(elMap["height"])?.toInt() ?: 0
-                    val alignment = parseAlignment(elMap["alignment"], default = TextAlignment.CENTER)
+                    val alignment = parseAlignment(elMap["alignment"] ?: elMap["align"], default = TextAlignment.CENTER)
+
+                    val expectedRasterSize = if (width > 0 && height > 0) ((width + 7) / 8) * height else -1
+                    val resolvedBytes = when {
+                        rawBytes.isNotEmpty() -> rawBytes
+                        decodedBase64 != null && expectedRasterSize > 0 && decodedBase64.size == expectedRasterSize -> decodedBase64
+                        else -> ByteArray(0)
+                    }
+                    val resolvedEncoded = if (resolvedBytes.isEmpty()) decodedBase64 else null
+
                     TemplateElement.Image(
-                        bytes = bytes,
+                        bytes = resolvedBytes,
                         width = width,
                         height = height,
-                        alignment = alignment
+                        alignment = alignment,
+                        encodedImageBytes = resolvedEncoded
                     )
                 }
                 else -> null
@@ -330,6 +425,21 @@ data class ReceiptTemplate(
                 is String -> value.toIntOrNull() ?: value.toLongOrNull() ?: value.toDoubleOrNull()
                 else -> null
             }
+        }
+
+        @OptIn(ExperimentalEncodingApi::class)
+        private fun decodeBase64Payload(raw: String): ByteArray? {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return null
+            val payload = if (trimmed.startsWith("data:", ignoreCase = true)) {
+                val commaIndex = trimmed.indexOf(',')
+                if (commaIndex >= 0) trimmed.substring(commaIndex + 1) else trimmed
+            } else {
+                trimmed
+            }
+            val cleaned = payload.filterNot { it.isWhitespace() }
+            if (cleaned.isEmpty()) return null
+            return runCatching { Base64.decode(cleaned) }.getOrNull()
         }
     }
 }
