@@ -1,0 +1,144 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-esc_pos/3.0.0/kmp_printer-esc_pos-3.0.0.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-esc_pos",
+    "version": "3.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-datetime",
+          "version": {
+            "requires": "0.7.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "esc_pos-iosSimulatorArm64Main-3.0.0.klib",
+          "url": "kmp_printer_esc_pos-iossimulatorarm64-3.0.0.klib",
+          "size": 237428,
+          "sha512": "36c27a463a34a94a28b4efb42039caa5fed839fcd29c7bf63376a8bbb3ea748686ac13f954129a06604fd557c01957c6b5218cc83f9d86daaf025eaddef5ac4f",
+          "sha256": "2b6bf056caa677371f6b61c12c0f3ff33fb839c24f8b219614d98e6ef379ac30",
+          "sha1": "c01cff011e722567fb6dbcdd2dd3ceeccb06123f",
+          "md5": "ffebf7c1c14756253955ba830828fbe2"
+        }
+      ]
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-esc_pos-iossimulatorarm64-3.0.0-sources.jar",
+          "url": "kmp_printer_esc_pos-iossimulatorarm64-3.0.0-sources.jar",
+          "size": 45662,
+          "sha512": "358df6a4a70a9b60f2bcc9f964466e307c8b9aa5e19b3ef11f3ce9f0c077535c63a1fff3fb21d7cbce4b0ecce1811f867ae5d60306a6ccc5d6477caa99b4a991",
+          "sha256": "c6fcc3c939f21a7d7c087d5266a786f31815a27e933ae2cd17075664080d230d",
+          "sha1": "5214118dd624c3a2c899d8fa1dd909a021585f17",
+          "md5": "18372509a68303806b05122478d7539a"
+        }
+      ]
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-datetime",
+          "version": {
+            "requires": "0.7.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-esc_pos-iossimulatorarm64-3.0.0-metadata.jar",
+          "url": "kmp_printer_esc_pos-iossimulatorarm64-3.0.0-metadata.jar",
+          "size": 2741,
+          "sha512": "b5ee9d7ddbf4d4ffd3a306a640f689825332797fccf2e49e7557e892ae9731706227aea5eb6b2e1e5749921fcaaedca9d97c35a3b91450885845bd90cce19273",
+          "sha256": "bb412acd7a837c9f58e46f708dc426e7b447f0e357dc5e0cd073389259eabc3c",
+          "sha1": "88668b6d1e95416f2fb1a519c8c3a415173c4ccc",
+          "md5": "40396a31ffde2bb30c2d487b376c1f1d"
+        }
+      ]
+    }
+  ]
+}

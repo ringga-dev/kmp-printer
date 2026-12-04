@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-cpcl/3.0.0/kmp_printer-cpcl-3.0.0.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-cpcl",
+    "version": "3.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "cpcl-iosSimulatorArm64Main-3.0.0.klib",
+          "url": "kmp_printer_cpcl-iossimulatorarm64-3.0.0.klib",
+          "size": 21603,
+          "sha512": "442cbd87d487662a8f05d7f6f60b7b4b18c1a3e8d55df0058c8f7e5c1c2486bf229b457e6205a86584a30274a3ac43921ec77c4d3e62cbea9b845dd2b60c6fc5",
+          "sha256": "ae1499e01952a3761961902d280a8e05ff4e88211763beda5d77fb456ed4489f",
+          "sha1": "98b54418606aecc95a1fb3bfcd0d851e6ac1f4f1",
+          "md5": "62932c59542ae495753abe128aecfaeb"
+        }
+      ]
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-iossimulatorarm64-3.0.0-sources.jar",
+          "url": "kmp_printer_cpcl-iossimulatorarm64-3.0.0-sources.jar",
+          "size": 4385,
+          "sha512": "0bb80a9f3178b295e24cf8b4c08b53cb0089d12a0697d3be6fc51122ea802592f9ff3ac65d0afa4436f42d60b880a9ee7cde8ea416b140f33d1611f1e87733e5",
+          "sha256": "2ed2445581c6ede6edb22aba442e9404c08d3508de1f134869e5126dc3f8ce74",
+          "sha1": "18377bcc133e7ac1f0c6e67ff2d68f2c51ae00b6",
+          "md5": "fe3e68234e43cf9f731e630ad90fbd27"
+        }
+      ]
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-iossimulatorarm64-3.0.0-metadata.jar",
+          "url": "kmp_printer_cpcl-iossimulatorarm64-3.0.0-metadata.jar",
+          "size": 261,
+          "sha512": "5953184ebf7b289c4c01b915ca8ef2b72142c7af241f12db01da787646347db4302c8515877c583685d8176fc49bd80d649fd03ebfea1ba51cbf65d2c0cde92e",
+          "sha256": "b6c8235a84973303886bc6c32f54f63975d9317c298797a155a8c46ccd58a070",
+          "sha1": "ade96c156b0befdaa84dc029845497afa60e0ccb",
+          "md5": "ec18aa3bc8babef35f64c15c60b947cf"
+        }
+      ]
+    }
+  ]
+}

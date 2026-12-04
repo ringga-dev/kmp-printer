@@ -1,0 +1,381 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-starprnt",
+    "version": "3.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-metadata-3.0.0.jar",
+          "url": "kmp_printer-starprnt-3.0.0.jar",
+          "size": 4427,
+          "sha512": "3e7d9bfe91e1f2d27c82c7ef7bd500e8e565b52cd354d66882cc940c5cb8864290bf1f4e2ff7038f1ea487aba4cdfd4ffe6a4663eb542cb0a6d54a740cdb344d",
+          "sha256": "d22d7069d07c92549f69d0aecca8a16cc3b1669b278d239a7e8dca94428fe521",
+          "sha1": "31abb8170f53aef53713221713b52c70bc2cf51b",
+          "md5": "3a94336145cf5e9b0aff8122e8aeda84"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-kotlin-3.0.0-sources.jar",
+          "url": "kmp_printer-starprnt-3.0.0-sources.jar",
+          "size": 4721,
+          "sha512": "e84d2bfb34074d6942325bec52a5d0c0f7b4c435760f8a9fffc4baeab07b7537d4b4ba38da996fd2937959f1511307a52efb246815554b965207ff249c5fc9c1",
+          "sha256": "e1bd29f2de16f179f2af63d5698ab7591bb872b45b329553d739a2b639f8af05",
+          "sha1": "bdcf19b38636d60df73cfee322e1f83a9b82d5df",
+          "md5": "a6841e03356787be5acfe4c288b6b0dd"
+        }
+      ]
+    },
+    {
+      "name": "releaseApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-android/3.0.0/kmp_printer_starprnt-android-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-android",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "releaseRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-android/3.0.0/kmp_printer_starprnt-android-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-android",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "releaseSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-android/3.0.0/kmp_printer_starprnt-android-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-android",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-iosarm64/3.0.0/kmp_printer_starprnt-iosarm64-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-iosarm64",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-iosarm64/3.0.0/kmp_printer_starprnt-iosarm64-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-iosarm64",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-iosarm64/3.0.0/kmp_printer_starprnt-iosarm64-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-iosarm64",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-iossimulatorarm64/3.0.0/kmp_printer_starprnt-iossimulatorarm64-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-iossimulatorarm64",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-iossimulatorarm64/3.0.0/kmp_printer_starprnt-iossimulatorarm64-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-iossimulatorarm64",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-iossimulatorarm64/3.0.0/kmp_printer_starprnt-iossimulatorarm64-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-iossimulatorarm64",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-js/3.0.0/kmp_printer_starprnt-js-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-js",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-js/3.0.0/kmp_printer_starprnt-js-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-js",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-js/3.0.0/kmp_printer_starprnt-js-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-js",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-jvm/3.0.0/kmp_printer_starprnt-jvm-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-jvm",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-jvm/3.0.0/kmp_printer_starprnt-jvm-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-jvm",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-jvm/3.0.0/kmp_printer_starprnt-jvm-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-jvm",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-wasm-js/3.0.0/kmp_printer_starprnt-wasm-js-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-wasm-js",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-wasm-js/3.0.0/kmp_printer_starprnt-wasm-js-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-wasm-js",
+        "version": "3.0.0"
+      }
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../kmp_printer_starprnt-wasm-js/3.0.0/kmp_printer_starprnt-wasm-js-3.0.0.module",
+        "group": "io.github.ringga-dev",
+        "module": "kmp_printer_starprnt-wasm-js",
+        "version": "3.0.0"
+      }
+    }
+  ]
+}

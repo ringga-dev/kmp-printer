@@ -1,0 +1,163 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-cpcl/3.0.0/kmp_printer-cpcl-3.0.0.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-cpcl",
+    "version": "3.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-release.aar",
+          "url": "kmp_printer_cpcl-android-3.0.0.aar",
+          "size": 18449,
+          "sha512": "faa76acc75ee4468a4857296ed5a1b80ad5838747492f25e388e02f79bc867dfd3add288df3deea2d940b55510bfd34ecb431ac321442b38a5130e222c25e5d1",
+          "sha256": "ad390305ee21e2173d293e39b837c6d79a1ca5d23dcddb4c2d8f49d78b6d8fba",
+          "sha1": "6f3fb0ad8984856329e0fe41cca935f7fbb50f02",
+          "md5": "de93f2a1a3c67db985834a36959baa56"
+        }
+      ]
+    },
+    {
+      "name": "releaseRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          },
+          "excludes": [
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-stdlib-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-annotations-common"
+            }
+          ]
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          },
+          "excludes": [
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-stdlib-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-annotations-common"
+            }
+          ]
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          },
+          "excludes": [
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-stdlib-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-common"
+            },
+            {
+              "group": "org.jetbrains.kotlin",
+              "module": "kotlin-test-annotations-common"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-release.aar",
+          "url": "kmp_printer_cpcl-android-3.0.0.aar",
+          "size": 18449,
+          "sha512": "faa76acc75ee4468a4857296ed5a1b80ad5838747492f25e388e02f79bc867dfd3add288df3deea2d940b55510bfd34ecb431ac321442b38a5130e222c25e5d1",
+          "sha256": "ad390305ee21e2173d293e39b837c6d79a1ca5d23dcddb4c2d8f49d78b6d8fba",
+          "sha1": "6f3fb0ad8984856329e0fe41cca935f7fbb50f02",
+          "md5": "de93f2a1a3c67db985834a36959baa56"
+        }
+      ]
+    },
+    {
+      "name": "releaseSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-cpcl-android-3.0.0-sources.jar",
+          "url": "kmp_printer_cpcl-android-3.0.0-sources.jar",
+          "size": 4385,
+          "sha512": "0bb80a9f3178b295e24cf8b4c08b53cb0089d12a0697d3be6fc51122ea802592f9ff3ac65d0afa4436f42d60b880a9ee7cde8ea416b140f33d1611f1e87733e5",
+          "sha256": "2ed2445581c6ede6edb22aba442e9404c08d3508de1f134869e5126dc3f8ce74",
+          "sha1": "18377bcc133e7ac1f0c6e67ff2d68f2c51ae00b6",
+          "md5": "fe3e68234e43cf9f731e630ad90fbd27"
+        }
+      ]
+    }
+  ]
+}

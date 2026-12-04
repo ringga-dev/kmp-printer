@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-core/3.0.0/kmp_printer-core-3.0.0.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-core",
+    "version": "3.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-core-js-3.0.0.klib",
+          "url": "kmp_printer_core-js-3.0.0.klib",
+          "size": 369630,
+          "sha512": "efaddb64fa9a19b48e845026e63b4423d7d740fb67d547f9d60cc65b0de0844cc8d2e6c7ebc32ea7c5bf8eb8502490a22f9f268bdc594bfca3c78d97917940e8",
+          "sha256": "b07c862a28a1edb3c2389443fa7b710cca679d584c00090513de4ee487b751f6",
+          "sha1": "8eba5fb0e0d5ff4a26e31eeabae27753cb384d51",
+          "md5": "d61f955ff647d0a03d82358873ec9378"
+        }
+      ]
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-datetime",
+          "version": {
+            "requires": "0.7.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-core-js-3.0.0.klib",
+          "url": "kmp_printer_core-js-3.0.0.klib",
+          "size": 369630,
+          "sha512": "efaddb64fa9a19b48e845026e63b4423d7d740fb67d547f9d60cc65b0de0844cc8d2e6c7ebc32ea7c5bf8eb8502490a22f9f268bdc594bfca3c78d97917940e8",
+          "sha256": "b07c862a28a1edb3c2389443fa7b710cca679d584c00090513de4ee487b751f6",
+          "sha1": "8eba5fb0e0d5ff4a26e31eeabae27753cb384d51",
+          "md5": "d61f955ff647d0a03d82358873ec9378"
+        }
+      ]
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-core-js-3.0.0-sources.jar",
+          "url": "kmp_printer_core-js-3.0.0-sources.jar",
+          "size": 156659,
+          "sha512": "7c5c8fadb96d50f41bae46bd12cc03ada662336a64584f57684177abcb9e2cbcb7e6ffb09d5222eb24364c2d0435f3482c58278182c2e46ce71004a66278070f",
+          "sha256": "1de0fe3ccf66a9a5bb8a63bbeea687077ad38a6f63ff93b2c25f6428041f086b",
+          "sha1": "96f4ba4d98829bfec76a4cae2f901e7e6d78c00b",
+          "md5": "4ca347b361c614d49ef0ff30594499d8"
+        }
+      ]
+    }
+  ]
+}

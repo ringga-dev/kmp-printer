@@ -1,0 +1,137 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-starprnt/3.0.0/kmp_printer-starprnt-3.0.0.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-starprnt",
+    "version": "3.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-js-3.0.0.klib",
+          "url": "kmp_printer_starprnt-js-3.0.0.klib",
+          "size": 21872,
+          "sha512": "effe2f3949b04dc60f0d4d13eeec8ae9f51789fb739bf60b401fa4ab2a2228907d4da5d05d1fdb6b30467010c8299d5060faf1b38b48f5e64673c5aa306a98fa",
+          "sha256": "eb9c6df52f0f1a7eddba835aa46fe489f4cd43467a23a05d07a5a72afa507a86",
+          "sha1": "bdb028b06046f26ee15b1f0d9a55aba2eee8477f",
+          "md5": "bcc5ed1ce97826564ed266a2d6c9f5b2"
+        }
+      ]
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-dom-api-compat",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "3.0.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-js-3.0.0.klib",
+          "url": "kmp_printer_starprnt-js-3.0.0.klib",
+          "size": 21872,
+          "sha512": "effe2f3949b04dc60f0d4d13eeec8ae9f51789fb739bf60b401fa4ab2a2228907d4da5d05d1fdb6b30467010c8299d5060faf1b38b48f5e64673c5aa306a98fa",
+          "sha256": "eb9c6df52f0f1a7eddba835aa46fe489f4cd43467a23a05d07a5a72afa507a86",
+          "sha1": "bdb028b06046f26ee15b1f0d9a55aba2eee8477f",
+          "md5": "bcc5ed1ce97826564ed266a2d6c9f5b2"
+        }
+      ]
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-js-3.0.0-sources.jar",
+          "url": "kmp_printer_starprnt-js-3.0.0-sources.jar",
+          "size": 4721,
+          "sha512": "e84d2bfb34074d6942325bec52a5d0c0f7b4c435760f8a9fffc4baeab07b7537d4b4ba38da996fd2937959f1511307a52efb246815554b965207ff249c5fc9c1",
+          "sha256": "e1bd29f2de16f179f2af63d5698ab7591bb872b45b329553d739a2b639f8af05",
+          "sha1": "bdcf19b38636d60df73cfee322e1f83a9b82d5df",
+          "md5": "a6841e03356787be5acfe4c288b6b0dd"
+        }
+      ]
+    }
+  ]
+}

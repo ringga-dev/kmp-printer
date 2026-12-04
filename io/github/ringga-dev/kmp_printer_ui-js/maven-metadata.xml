@@ -3,11 +3,11 @@
   <groupId>io.github.ringga-dev</groupId>
   <artifactId>kmp_printer_ui-js</artifactId>
   <versioning>
-    <latest>2.4.2</latest>
-    <release>2.4.2</release>
+    <latest>3.0.0</latest>
+    <release>3.0.0</release>
     <versions>
-      <version>2.4.2</version>
+      <version>3.0.0</version>
     </versions>
-    <lastUpdated>20261203143427</lastUpdated>
+    <lastUpdated>20261204035533</lastUpdated>
   </versioning>
 </metadata>
