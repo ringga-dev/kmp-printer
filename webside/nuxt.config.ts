@@ -14,10 +14,29 @@ export default defineNuxtConfig({
   ],
 
   app: {
+    baseURL: process.env.NUXT_APP_BASE_URL || '/',
     head: {
-      title: 'KmpPrinter - Professional KMP ESC/POS Library',
+      htmlAttrs: {
+        lang: 'en'
+      },
+      title: 'KmpPrinter v3.0 — Modular Kotlin Multiplatform Thermal Printing Suite',
       meta: [
-        { name: 'description', content: 'The ultimate Kotlin Multiplatform library for ESC/POS printing across Android, iOS, Desktop, and Web.' }
+        {
+          name: 'description',
+          content: 'Modular Kotlin Multiplatform thermal printing library for ESC/POS, TSPL, CPCL, StarPRNT, and Compose Multiplatform UI across Android, iOS, JVM Desktop, JS, and WasmJS.'
+        },
+        {
+          property: 'og:title',
+          content: 'KmpPrinter v3.0 — Kotlin Multiplatform Thermal Printing Suite'
+        },
+        {
+          property: 'og:description',
+          content: 'ESC/POS receipts, TSPL labels, CPCL courier waybills, StarPRNT POS, and Compose UI across Android, iOS, Desktop & Web.'
+        },
+        {
+          property: 'og:url',
+          content: 'https://ringga-dev.github.io/kmp-printer/'
+        }
       ]
     }
   },
@@ -30,7 +49,7 @@ export default defineNuxtConfig({
             default: 'github-dark',
             dark: 'github-dark'
           },
-          langs: ['kotlin', 'bash', 'yaml', 'json']
+          langs: ['kotlin', 'bash', 'xml', 'yaml', 'json']
         }
       }
     }

@@ -1,8 +1,10 @@
 ---
 title: Transports
 description: Network, USB, Serial, Bluetooth Classic, BLE, and virtual transport support by platform.
+category: Core & Transports
+order: 2
 prev: /docs/getting-started
-next: /docs/diagnostics
+next: /docs/transport-support
 ---
 
 ## JVM Desktop
@@ -20,8 +22,8 @@ next: /docs/diagnostics
 
 Android supports Network, USB host, Bluetooth Classic, BLE, and Virtual. BLE now uses MTU negotiation, service discovery retry, write-result callbacks, and read/notify status where the printer exposes readable or notifiable characteristics.
 
-## Web
+## Web (JS & WasmJS)
 
-Web support depends on browser APIs, HTTPS, and user gesture requirements.
+Unified `webMain` targets support JS and WasmJS via WebUSB, WebSerial, and Web Bluetooth where browser APIs, HTTPS, and user gesture requirements permit.
 
 For the platform matrix and best-effort caveats, see [Transport Support](/docs/transport-support).

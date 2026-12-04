@@ -1,6 +1,8 @@
 ---
 title: OS Setup
 description: Windows, Linux, macOS, Android, WebUSB, BLE helper, and raw USB setup notes.
+category: Migration & Setup
+order: 9
 prev: /docs/api-migration
 next: /docs/integration-tests
 ---

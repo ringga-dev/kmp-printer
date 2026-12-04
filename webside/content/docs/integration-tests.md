@@ -1,6 +1,8 @@
 ---
 title: Integration Tests
 description: Validate real printers with the JVM hardware integration test runner.
+category: Migration & Setup
+order: 10
 prev: /docs/os-setup
 ---
 

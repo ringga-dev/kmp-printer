@@ -1,6 +1,8 @@
 ---
 title: Getting Started
 description: Install KmpPrinter, choose a transport, and print the first ESC/POS receipt.
+category: Getting Started
+order: 1
 next: /docs/transports
 ---
 

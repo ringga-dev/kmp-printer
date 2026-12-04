@@ -1,6 +1,8 @@
 ---
 title: Printing
 description: Build ESC/POS receipts, TSPL labels, CPCL waybills, StarPRNT POS jobs, and monitor status.
+category: Protocols & UI
+order: 5
 prev: /docs/diagnostics
 next: /docs/supported-printers
 ---

@@ -1,6 +1,8 @@
 export default defineAppConfig({
   ui: {
-    primary: 'primary',
-    gray: 'slate'
+    colors: {
+      primary: 'emerald',
+      neutral: 'slate'
+    }
   }
 })

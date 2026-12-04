@@ -1,7 +1,9 @@
 ---
 title: Diagnostics
 description: Run platform reports, USB checks, BLE checks, serial checks, and status probes.
-prev: /docs/transports
+category: Core & Transports
+order: 4
+prev: /docs/transport-support
 next: /docs/printing
 ---
 

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 const colorMode = useColorMode()
 const isDark = computed({
-  get () {
+  get() {
     return colorMode.value === 'dark'
   },
-  set () {
-    colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
+  set(val: boolean) {
+    colorMode.preference = val ? 'dark' : 'light'
   }
 })
 </script>
@@ -14,9 +14,9 @@ const isDark = computed({
   <ClientOnly>
     <UButton
       :icon="isDark ? 'i-heroicons-moon-20-solid' : 'i-heroicons-sun-20-solid'"
-      color="gray"
+      color="neutral"
       variant="ghost"
-      aria-label="Theme"
+      aria-label="Toggle color theme"
       @click="isDark = !isDark"
     />
     <template #fallback>

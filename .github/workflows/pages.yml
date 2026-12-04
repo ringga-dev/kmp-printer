@@ -6,10 +6,9 @@ on:
       - main
       - master
     paths:
+      - webside/**
       - README.md
       - docs/**
-      - webside/content/**
-      - gradle.properties
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -19,15 +18,15 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   build:
-    name: Build static documentation
+    name: Build Nuxt Docs Site
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Configure Pages
@@ -35,206 +34,70 @@ jobs:
         with:
           enablement: true
 
-      - name: Build site from Markdown
-        shell: bash
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: webside/package-lock.json
+
+      - name: Install webside dependencies
+        working-directory: webside
+        run: npm ci
+
+      - name: Generate Nuxt 4 SSG site
+        working-directory: webside
+        env:
+          NUXT_APP_BASE_URL: /kmp-printer/
+        run: npx nuxt generate
+
+      - name: Generate sitemap.xml, robots.txt, and .nojekyll
         run: |
-          pip install markdown --quiet --break-system-packages 2>/dev/null || pip install markdown --quiet
-
-          mkdir -p site/docs
-          python3 <<'PY'
-          from html import escape
+          python3 - <<'PY'
           from pathlib import Path
-          import markdown
-          import re
+          from xml.sax.saxutils import escape
 
-          sources = [Path("README.md")] + sorted(Path("docs").glob("*.md")) + [Path("RELEASING.md")]
+          out = Path("webside/.output/public")
+          out.mkdir(parents=True, exist_ok=True)
+          (out / ".nojekyll").write_text("", encoding="utf-8")
 
-          md_extensions = [
-              "extra",           # tables, code blocks, footnotes, etc.
-              "sane_lists",      # proper list behavior
-              "smarty",          # smart quotes
-              "toc",             # table of contents
-              "nl2br",           # newline to <br>
-          ]
+          base = "https://ringga-dev.github.io/kmp-printer"
+          urls = [f"{base}/", f"{base}/examples"]
+          for md_file in sorted(Path("webside/content/docs").glob("*.md")):
+              urls.append(f"{base}/docs/{md_file.stem}")
 
-          def render_markdown(path: Path) -> str:
-              text = path.read_text(encoding="utf-8")
-              return markdown.markdown(text, extensions=md_extensions)
-
-          def page(title: str, body: str, nav: str) -> str:
-              return f"""<!doctype html>
-          <html lang="en">
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <meta name="description" content="Kotlin Multiplatform ESC/POS thermal printing library for Android, iOS, Desktop, Web, and Wasm. Bluetooth, BLE, USB, Network TCP printing with receipt builder DSL.">
-            <meta name="keywords" content="kotlin,multiplatform,kmp,escpos,thermal-printer,bluetooth-printing,android,ios,receipt-printer,kotlin-library">
-            <meta property="og:title" content="KmpPrinter — Kotlin Multiplatform ESC/POS Library">
-            <meta property="og:description" content="Print receipts from Android, iOS, Desktop & Web via Bluetooth, BLE, USB, or Network TCP.">
-            <meta property="og:url" content="https://ringga-dev.github.io/kmp-printer/">
-            <title>{escape(title)}</title>
-            <style>
-              :root {{
-                color-scheme: dark;
-                --text: #e2e8f0;
-                --muted: #94a3b8;
-                --line: #334155;
-                --bg: #0f172a;
-                --panel: #1e293b;
-                --accent: #2dd4bf;
-                --code: #0b1120;
-                --accent-dim: #14b8a6;
-              }}
-              * {{ box-sizing: border-box; }}
-              body {{
-                margin: 0;
-                font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-                color: var(--text);
-                background: var(--bg);
-                line-height: 1.65;
-              }}
-              header {{
-                background: var(--panel);
-                border-bottom: 1px solid var(--line);
-              }}
-              .wrap {{
-                width: min(100%, 1040px);
-                margin: 0 auto;
-                padding: 28px 20px;
-              }}
-              main.wrap {{
-                background: var(--panel);
-                margin-top: 24px;
-                margin-bottom: 48px;
-                border: 1px solid var(--line);
-                border-radius: 8px;
-                padding: 34px 28px;
-              }}
-              nav a {{ margin-right: 14px; }}
-              h1, h2, h3 {{
-                line-height: 1.2;
-                letter-spacing: 0;
-                margin: 28px 0 12px;
-              }}
-              h1 {{ font-size: 2.35rem; margin-top: 0; }}
-              h2 {{ font-size: 1.45rem; border-top: 1px solid var(--line); padding-top: 24px; }}
-              h3 {{ font-size: 1.1rem; }}
-              p, ul, ol, table, pre {{ margin: 0 0 18px; }}
-              a {{ color: var(--accent); text-decoration-thickness: 1px; }}
-              a:hover {{ color: var(--accent-dim); }}
-              img {{ max-width: 100%; height: auto; }}
-              code {{
-                background: #1e293b;
-                border: 1px solid #334155;
-                padding: 0.12rem 0.32rem;
-                border-radius: 5px;
-                font-size: 0.92em;
-                color: #e2e8f0;
-              }}
-              pre {{
-                background: var(--code);
-                color: #eef5ff;
-                overflow-x: auto;
-                padding: 18px;
-                border-radius: 8px;
-              }}
-              pre code {{
-                background: transparent;
-                border: 0;
-                padding: 0;
-                color: inherit;
-              }}
-              table {{
-                width: 100%;
-                border-collapse: collapse;
-                display: block;
-                overflow-x: auto;
-                margin-bottom: 18px;
-              }}
-              th, td {{
-                border: 1px solid var(--line);
-                padding: 10px 12px;
-                text-align: left;
-              }}
-              th {{ background: #1a2332; }}
-              thead th {{ border-bottom: 2px solid var(--accent); }}
-              blockquote {{
-                border-left: 4px solid var(--accent);
-                margin: 0 0 18px;
-                padding: 8px 16px;
-                background: #1a2332;
-                border-radius: 0 6px 6px 0;
-              }}
-              blockquote p {{ margin: 0; }}
-              hr {{ border: 0; border-top: 2px solid var(--line); margin: 28px 0; }}
-              ul, ol {{ padding-left: 24px; }}
-              li {{ margin-bottom: 4px; }}
-              .subtle {{ color: var(--muted); margin: 0; }}
-              main h1:first-of-type {{ text-align: center; font-size: 2.8rem; }}
-              main h1:first-of-type + p {{ text-align: center; font-size: 1.1rem; }}
-              main h1:first-of-type + p + p {{ text-align: center; }}
-              main h1:first-of-type + p + p a {{ display: inline-block; margin: 2px; }}
-            </style>
-          </head>
-          <body>
-            <header>
-              <div class="wrap">
-                <h1 style="margin:0; font-size:1.6rem; display:inline-block;">KmpPrinter</h1>
-                <span class="subtle" style="margin-left:10px;">Kotlin Multiplatform ESC/POS thermal printing library</span>
-                <p class="subtle" style="margin:4px 0 0;"><nav>{nav}</nav></p>
-              </div>
-            </header>
-            <main class="wrap">{body}</main>
-          </body>
-          </html>"""
-
-          nav = '<a href="/kmp-printer/">README</a>' + ''.join(
-              f' <a href="/kmp-printer/docs/{p.stem}.html">{escape(p.stem.replace("-", " ").title())}</a>'
-              for p in sources[1:]
+          (out / "robots.txt").write_text(
+              f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n",
+              encoding="utf-8",
           )
 
-          for source in sources:
-              title = "KmpPrinter Documentation" if source.name == "README.md" else source.stem.replace("-", " ").title()
-              target = Path("site/index.html") if source.name == "README.md" else Path("site/docs") / f"{source.stem}.html"
-              target.write_text(page(title, render_markdown(source), nav), encoding="utf-8")
-
-          # Generate sitemap.xml
-          base_url = "https://ringga-dev.github.io/kmp-printer"
-          urls = ["/index.html"] + [f"/docs/{p.stem}.html" for p in sources[1:]]
-          sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          for u in urls:
-              sitemap += f"  <url><loc>{base_url}{u}</loc></url>\n"
-          sitemap += "</urlset>\n"
-          Path("site/sitemap.xml").write_text(sitemap, encoding="utf-8")
-
-          # Generate robots.txt
-          robots = "User-agent: *\nAllow: /\nSitemap: https://ringga-dev.github.io/kmp-printer/sitemap.xml\n"
-          Path("site/robots.txt").write_text(robots, encoding="utf-8")
-
-          Path("site/.nojekyll").write_text("", encoding="utf-8")
+          items = "\n".join(
+              f"  <url>\n    <loc>{escape(url)}</loc>\n  </url>"
+              for url in urls
+          )
+          (out / "sitemap.xml").write_text(
+              '<?xml version="1.0" encoding="UTF-8"?>\n'
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+              f"{items}\n"
+              "</urlset>\n",
+              encoding="utf-8",
+          )
+          print(f"Generated SEO metadata for {len(urls)} URLs")
           PY
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: webside/.output/public
 
   deploy:
     name: Deploy to GitHub Pages
-    runs-on: ubuntu-latest
-    needs: build
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
     steps:
-      - name: Deploy
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: Ping Google Search
-        shell: bash
-        run: |
-          sleep 10
-          curl -s "https://www.google.com/ping?sitemap=https://ringga-dev.github.io/kmp-printer/sitemap.xml"
-          curl -s "https://bing.com/indexnow?url=https://ringga-dev.github.io/kmp-printer/sitemap.xml"
-          echo "✅ Google & Bing pinged"

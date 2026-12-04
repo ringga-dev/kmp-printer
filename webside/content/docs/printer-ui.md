@@ -1,9 +1,11 @@
 ---
-title: "UI Components (kmp_printer-ui)"
-description: "Ready-to-use, responsive, zero-bloat Compose Multiplatform UI components for thermal receipts and printer discovery"
+title: UI Components (kmp_printer-ui)
+description: Ready-to-use, responsive, zero-bloat Compose Multiplatform UI components for thermal receipts and printer discovery.
+category: Protocols & UI
+order: 7
+prev: /docs/supported-printers
+next: /docs/api-migration
 ---
-
-# 🎨 UI Components (`kmp_printer-ui`)
 
 `kmp_printer-ui` is an optional, lightweight UI extension module built with **pure JetBrains Compose Multiplatform**. It gives you production-ready, beautiful, and fully adaptive POS printer components with **zero unnecessary dependencies**.
 

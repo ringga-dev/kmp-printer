@@ -8,6 +8,8 @@ export default defineContentConfig({
       schema: z.object({
         title: z.string(),
         description: z.string(),
+        category: z.string().optional(),
+        order: z.number().optional(),
         prev: z.string().optional(),
         next: z.string().optional()
       })

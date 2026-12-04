@@ -1,4 +1,11 @@
-# Transport Support
+---
+title: Transport Support
+description: Platform compatibility matrix across Android, iOS, JVM Desktop, and Web/WasmJS transports.
+category: Core & Transports
+order: 3
+prev: /docs/transports
+next: /docs/diagnostics
+---
 
 KmpPrinter keeps the print API consistent across platforms, but hardware support depends on OS APIs, permissions, drivers, firmware, and whether the printer exposes status readback.
 

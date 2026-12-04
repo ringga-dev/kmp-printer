@@ -1,7 +1,9 @@
 ---
 title: API Migration
 description: Move from monolithic kmp_printer or PrinterConfig to modular packages and typed configs.
-prev: /docs/supported-printers
+category: Migration & Setup
+order: 8
+prev: /docs/printer-ui
 next: /docs/os-setup
 ---
 

@@ -1,8 +1,10 @@
 ---
 title: Supported Printers
 description: Query official brand & model catalogs across ESC/POS, TSPL, CPCL, and StarPRNT.
+category: Protocols & UI
+order: 6
 prev: /docs/printing
-next: /docs/api-migration
+next: /docs/printer-ui
 ---
 
 Every protocol module includes an official `PrinterCatalog` implementation listing supported hardware models, paper widths, DPI, and default transports.
