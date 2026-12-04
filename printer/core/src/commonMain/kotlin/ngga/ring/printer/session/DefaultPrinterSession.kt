@@ -13,6 +13,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.manager.PrinterConnector
 import ngga.ring.printer.manager.PrinterStatusMonitor
 import ngga.ring.printer.model.PrintStatus
@@ -119,17 +120,17 @@ class DefaultPrinterSession @JvmOverloads constructor(
         }
     }
 
-    override suspend fun queryStatus(): PrinterStatus = mutex.withLock {
+    override suspend fun queryStatus(protocol: PrinterProtocol): PrinterStatus = mutex.withLock {
         if (!connector.isConnected()) return PrinterStatus(isOnline = false)
-        return statusMonitor.queryStatus(connector)
+        return statusMonitor.queryStatus(connector, protocol)
     }
 
-    override fun monitorStatus(intervalMs: Long): Flow<PrinterStatus> = flow {
+    override fun monitorStatus(intervalMs: Long, protocol: PrinterProtocol): Flow<PrinterStatus> = flow {
         if (!connector.isConnected()) {
             emit(PrinterStatus(isOnline = false))
             return@flow
         }
-        statusMonitor.monitor(connector, intervalMs).collect {
+        statusMonitor.monitor(connector, intervalMs, protocol).collect {
             emit(it)
         }
     }

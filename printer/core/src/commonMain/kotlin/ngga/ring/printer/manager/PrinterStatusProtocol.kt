@@ -1,17 +1,8 @@
 package ngga.ring.printer.manager
 
 import kotlinx.coroutines.delay
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.model.PrinterStatus
-
-/**
- * Supported printer command languages for real-time status queries.
- */
-enum class PrinterProtocol {
-    ESC_POS,
-    TSPL,
-    CPCL,
-    STAR_PRNT
-}
 
 /**
  * Strategy interface that sends protocol-specific status inquiries and decodes
@@ -19,6 +10,7 @@ enum class PrinterProtocol {
  */
 interface PrinterStatusCodec {
     val protocol: PrinterProtocol
+    val probeCommand: ByteArray
     suspend fun query(connector: PrinterConnector): PrinterStatus
 }
 
@@ -32,6 +24,11 @@ object PrinterStatusCodecs {
         PrinterProtocol.CPCL -> CpclStatusCodec
         PrinterProtocol.STAR_PRNT -> StarPrntStatusCodec
     }
+
+    /**
+     * Returns the safe liveness probe byte sequence for [protocol].
+     */
+    fun probeCommand(protocol: PrinterProtocol): ByteArray = forProtocol(protocol).probeCommand
 }
 
 /**
@@ -39,6 +36,7 @@ object PrinterStatusCodecs {
  */
 object EscPosStatusCodec : PrinterStatusCodec {
     override val protocol: PrinterProtocol = PrinterProtocol.ESC_POS
+    override val probeCommand: ByteArray = byteArrayOf(0x10, 0x04, 0x01)
 
     override suspend fun query(connector: PrinterConnector): PrinterStatus {
         val statusBytes = mutableListOf<Byte>()
@@ -89,9 +87,10 @@ object EscPosStatusCodec : PrinterStatusCodec {
  */
 object TsplStatusCodec : PrinterStatusCodec {
     override val protocol: PrinterProtocol = PrinterProtocol.TSPL
+    override val probeCommand: ByteArray = byteArrayOf(0x1B, 0x21, 0x3F)
 
     override suspend fun query(connector: PrinterConnector): PrinterStatus {
-        val command = byteArrayOf(0x1B, 0x21, 0x3F)
+        val command = probeCommand
         if (!connector.sendData(command)) {
             return transportWriteFailed(connector, "TSPL")
         }
@@ -136,9 +135,10 @@ object TsplStatusCodec : PrinterStatusCodec {
  */
 object CpclStatusCodec : PrinterStatusCodec {
     override val protocol: PrinterProtocol = PrinterProtocol.CPCL
+    override val probeCommand: ByteArray = byteArrayOf(0x1B, 0x68)
 
     override suspend fun query(connector: PrinterConnector): PrinterStatus {
-        val command = byteArrayOf(0x1B, 0x68)
+        val command = probeCommand
         if (!connector.sendData(command)) {
             return transportWriteFailed(connector, "CPCL")
         }
@@ -190,9 +190,10 @@ object CpclStatusCodec : PrinterStatusCodec {
  */
 object StarPrntStatusCodec : PrinterStatusCodec {
     override val protocol: PrinterProtocol = PrinterProtocol.STAR_PRNT
+    override val probeCommand: ByteArray = byteArrayOf(0x1B, 0x06, 0x01)
 
     override suspend fun query(connector: PrinterConnector): PrinterStatus {
-        val command = byteArrayOf(0x1B, 0x06, 0x01)
+        val command = probeCommand
         if (!connector.sendData(command)) {
             return transportWriteFailed(connector, "StarPRNT")
         }

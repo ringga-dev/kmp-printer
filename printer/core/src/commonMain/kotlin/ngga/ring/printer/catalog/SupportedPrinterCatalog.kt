@@ -38,7 +38,8 @@ data class SupportedPrinterSpec(
         name = name,
         connection = connection,
         profile = defaultProfile,
-        address = address
+        address = address,
+        protocol = protocol
     )
 }
 

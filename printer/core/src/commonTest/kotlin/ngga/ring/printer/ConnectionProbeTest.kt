@@ -1,9 +1,11 @@
 package ngga.ring.printer
 
 import kotlinx.coroutines.test.runTest
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.manager.BasePrinterConnector
 import ngga.ring.printer.model.PrinterConfig
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -23,14 +25,22 @@ class ConnectionProbeTest {
     ) : BasePrinterConnector() {
         var writtenBytes: Int = 0
             private set
+        var lastWritten: ByteArray = ByteArray(0)
+            private set
+
+        fun configureFor(config: PrinterConfig) {
+            configureFlowControl(config)
+        }
 
         override suspend fun connect(config: PrinterConfig): Boolean {
+            configureFlowControl(config)
             connected = true
             return true
         }
 
         override suspend fun sendRawData(data: ByteArray): Boolean {
             writtenBytes += data.size
+            lastWritten = data.copyOf()
             return writesSucceed && connected
         }
 
@@ -98,5 +108,22 @@ class ConnectionProbeTest {
         assertTrue(connector.probeConnection())
         assertEquals(0, connector.writtenBytes, "A null/empty livenessProbe disables the write")
         assertEquals(0, connector.reads)
+    }
+
+    @Test
+    fun `probe uses protocol-appropriate bytes for TSPL, CPCL, and StarPRNT`() = runTest {
+        val connector = FakeConnector()
+
+        connector.configureFor(PrinterConfig("TSPL", "USB", protocol = PrinterProtocol.TSPL))
+        assertTrue(connector.probeConnection())
+        assertContentEquals(byteArrayOf(0x1B, 0x21, 0x3F), connector.lastWritten)
+
+        connector.configureFor(PrinterConfig("CPCL", "BLUETOOTH", protocol = PrinterProtocol.CPCL))
+        assertTrue(connector.probeConnection())
+        assertContentEquals(byteArrayOf(0x1B, 0x68), connector.lastWritten)
+
+        connector.configureFor(PrinterConfig("Star", "NETWORK", protocol = PrinterProtocol.STAR_PRNT))
+        assertTrue(connector.probeConnection())
+        assertContentEquals(byteArrayOf(0x1B, 0x06, 0x01), connector.lastWritten)
     }
 }

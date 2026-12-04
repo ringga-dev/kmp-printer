@@ -2,6 +2,7 @@ package ngga.ring.printer.session
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.model.PrintStatus
 import ngga.ring.printer.model.PrinterConfig
 import ngga.ring.printer.model.PrinterStatus
@@ -28,9 +29,12 @@ interface PrinterSession {
 
     fun printRaw(data: ByteArray): Flow<PrintStatus>
 
-    suspend fun queryStatus(): PrinterStatus
+    suspend fun queryStatus(protocol: PrinterProtocol = config.protocol): PrinterStatus
 
-    fun monitorStatus(intervalMs: Long = 2000): Flow<PrinterStatus>
+    fun monitorStatus(
+        intervalMs: Long = 2000,
+        protocol: PrinterProtocol = config.protocol
+    ): Flow<PrinterStatus>
 
     suspend fun disconnect()
 }

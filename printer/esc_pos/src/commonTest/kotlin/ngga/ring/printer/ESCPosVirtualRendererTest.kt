@@ -1,8 +1,11 @@
 package ngga.ring.printer
 
 import ngga.ring.printer.util.preview.ESCPosVirtualRenderer
+import ngga.ring.printer.util.preview.LineType
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 class ESCPosVirtualRendererTest {
 
@@ -69,5 +72,22 @@ class ESCPosVirtualRendererTest {
         val lines = ESCPosVirtualRenderer.render(data)
         assertEquals(1, lines.size)
         assertEquals("Ç", lines[0].content)
+    }
+
+    @Test
+    fun testRasterImageAttachesPreviewRaster() {
+        // GS v 0 m=0, xL=1, xH=0 (width=8 dots), yL=2, yH=0 (height=2 rows), pixels=[0xAA, 0x55]
+        val data = byteArrayOf(
+            0x1D, 0x76, 0x30, 0x00,
+            0x01, 0x00, 0x02, 0x00,
+            0xAA.toByte(), 0x55
+        )
+        val lines = ESCPosVirtualRenderer.render(data)
+        assertEquals(1, lines.size)
+        assertEquals(LineType.IMAGE, lines[0].type)
+        val raster = assertNotNull(lines[0].imageRaster)
+        assertEquals(8, raster.width)
+        assertEquals(2, raster.height)
+        assertContentEquals(byteArrayOf(0xAA.toByte(), 0x55), raster.bitonalPacked)
     }
 }

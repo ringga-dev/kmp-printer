@@ -2,6 +2,7 @@ package ngga.ring.printer.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.model.DiscoveredPrinter
 import ngga.ring.printer.model.DiscoveryConfig
 import ngga.ring.printer.model.PrintStatus
@@ -22,9 +23,13 @@ interface PrinterRepository {
 
     suspend fun testConnection(config: PrinterConfig): PrintStatus
 
-    fun monitorStatus(config: PrinterConfig, intervalMs: Long = 2000): Flow<PrinterStatus>
+    fun monitorStatus(
+        config: PrinterConfig,
+        intervalMs: Long = 2000,
+        protocol: PrinterProtocol = config.protocol
+    ): Flow<PrinterStatus>
 
-    suspend fun queryStatus(): PrinterStatus
+    suspend fun queryStatus(protocol: PrinterProtocol? = null): PrinterStatus
 
     suspend fun disconnect()
 }

@@ -3,6 +3,7 @@ package ngga.ring.printer.manager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.model.PrinterStatus
 import kotlin.jvm.JvmOverloads
 

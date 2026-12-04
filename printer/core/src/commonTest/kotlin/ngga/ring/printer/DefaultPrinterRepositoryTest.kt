@@ -95,7 +95,7 @@ class DefaultPrinterRepositoryTest {
         // Taking 1 emission will trigger flow collection
         val first = statusList.first()
         assertEquals(1, connector.connectCalls)
-        assertTrue(first != null)
+        assertTrue(first.isOnline)
     }
 
     @Test

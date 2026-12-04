@@ -1,10 +1,10 @@
 package ngga.ring.printer
 
 import kotlinx.coroutines.test.runTest
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.manager.CpclStatusCodec
 import ngga.ring.printer.manager.EscPosStatusCodec
 import ngga.ring.printer.manager.PrinterConnector
-import ngga.ring.printer.manager.PrinterProtocol
 import ngga.ring.printer.manager.PrinterStatusMonitor
 import ngga.ring.printer.manager.StarPrntStatusCodec
 import ngga.ring.printer.manager.TsplStatusCodec

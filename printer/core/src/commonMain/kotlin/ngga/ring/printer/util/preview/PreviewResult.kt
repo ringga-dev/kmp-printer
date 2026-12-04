@@ -114,7 +114,8 @@ fun List<PreviewBlock>.toVirtualLines(charsPerLine: Int): List<VirtualLine> {
             is PreviewBlock.Image -> VirtualLine(
                 content = "[IMAGE ${block.width}x${block.height}]",
                 type = LineType.IMAGE,
-                alignment = block.alignment
+                alignment = block.alignment,
+                imageRaster = block.previewData as? PreviewRaster
             )
             is PreviewBlock.SystemCommand -> VirtualLine(
                 content = "[${block.label}] ${block.detail}",

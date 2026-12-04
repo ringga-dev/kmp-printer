@@ -3,6 +3,7 @@ package ngga.ring.printer.manager
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.delay
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.model.PrinterConfig
 
 /**
@@ -13,6 +14,7 @@ abstract class BasePrinterConnector : PrinterConnector {
     private val mutex = Mutex()
     private var chunkSize: Int = 512
     private var chunkDelayMs: Long = 20
+    private var configuredProtocol: PrinterProtocol = PrinterProtocol.ESC_POS
 
     /**
      * Internal implementation for sending raw data. 
@@ -23,24 +25,15 @@ abstract class BasePrinterConnector : PrinterConnector {
     protected fun configureFlowControl(config: PrinterConfig) {
         chunkSize = config.sendChunkSize.coerceAtLeast(64)
         chunkDelayMs = config.sendChunkDelayMs.coerceAtLeast(0)
+        configuredProtocol = config.protocol
     }
 
     /**
      * Real liveness probe used by auto-reconnect health checks.
      *
-     * A zero-length write is a no-op for most transports, so it cannot detect a
-     * silently dropped connection. Instead we send an ESC/POS real-time status
-     * request (DLE EOT 1), which is harmless to the printed output but forces the
-     * underlying transport to perform an actual write. If the link is stale the
-     * write fails and this returns `false`.
-     *
-     * `DLE EOT 1` is ESC/POS-specific. Printers speaking CPCL/TSPL/StarPRNT
-     * share this base class; subclasses on non-ESC/POS transports should
-     * override [probeConnection] or set [livenessProbe] to `null`/empty, or
-     * rely on the [PrinterConnector.probeConnection] default `isConnected()`.
-     *
-     * After sending, one optional response byte is drained when the transport
-     * supports readback so it is not misread by a later status query.
+     * Sends the protocol-appropriate status inquiry from [PrinterStatusCodecs.probeCommand]
+     * (defaulting to ESC/POS `DLE EOT 1`, or TSPL/CPCL/StarPRNT when configured).
+     * Subclasses on transports that should not probe may override [livenessProbe] to `null`.
      */
     override suspend fun probeConnection(): Boolean {
         if (!isConnected()) return false
@@ -61,7 +54,8 @@ abstract class BasePrinterConnector : PrinterConnector {
     }
 
     /** Bytes written by [probeConnection]; `null`/empty disables the probe. */
-    protected open val livenessProbe: ByteArray? get() = LIVENESS_PROBE
+    protected open val livenessProbe: ByteArray?
+        get() = PrinterStatusCodecs.probeCommand(configuredProtocol)
 
     /**
      * Public sendData with Mutex protection to prevent interleaving bytes 
@@ -91,9 +85,6 @@ abstract class BasePrinterConnector : PrinterConnector {
     }
 
     private companion object {
-        /** ESC/POS real-time status request: DLE EOT 1 (printer status). */
-        val LIVENESS_PROBE = byteArrayOf(0x10, 0x04, 0x01)
-
         /** Brief wait for an optional one-byte status response when draining. */
         const val PROBE_READ_TIMEOUT_MS = 150L
     }

@@ -2,6 +2,7 @@ package ngga.ring.printer.util.preview
 
 import ngga.ring.printer.util.escpos.TextAlignment
 import ngga.ring.printer.util.platform.CharsetTableSingleByte
+import ngga.ring.printer.util.preview.PreviewRaster
 
 /**
  * ESC/POS Virtual Renderer — Parses raw ESC/POS byte arrays into a list of VirtualLines.
@@ -158,11 +159,12 @@ object ESCPosVirtualRenderer {
                             if (i + 1 < data.size) i++ // skip mode
                             lines.add(VirtualLine(content = "--- CUT ---", type = LineType.CUT, alignment = TextAlignment.CENTER))
                         }
-                        // GS v 0 — Raster image
+                        // GS v 0 m xL xH yL yH — Raster image
                         0x76 -> {
                             if (i + 1 < data.size && data[i + 1].toInt() and 0xFF == 0x30) {
                                 i++ // skip 0x30
-                                if (i + 4 < data.size) {
+                                if (i + 5 < data.size) {
+                                    i++ // skip m (mode)
                                     val xL = data[++i].toInt() and 0xFF
                                     val xH = data[++i].toInt() and 0xFF
                                     val yL = data[++i].toInt() and 0xFF
@@ -170,11 +172,23 @@ object ESCPosVirtualRenderer {
                                     val widthBytes = xL + (xH shl 8)
                                     val height = yL + (yH shl 8)
                                     val imageDataSize = widthBytes * height
+                                    val start = i + 1
+                                    val end = (start + imageDataSize).coerceAtMost(data.size)
+                                    val rasterBytes = if (imageDataSize > 0 && end > start) {
+                                        data.copyOfRange(start, end)
+                                    } else {
+                                        null
+                                    }
                                     i += imageDataSize // skip image data
+                                    val pixelWidth = widthBytes * 8
+                                    val raster = rasterBytes?.let {
+                                        PreviewRaster(width = pixelWidth, height = height, bitonalPacked = it)
+                                    }
                                     lines.add(VirtualLine(
-                                        content = "[IMAGE ${widthBytes * 8}x${height}]",
+                                        content = "[IMAGE ${pixelWidth}x${height}]",
                                         type = LineType.IMAGE,
-                                        alignment = alignment
+                                        alignment = alignment,
+                                        imageRaster = raster
                                     ))
                                 }
                             }

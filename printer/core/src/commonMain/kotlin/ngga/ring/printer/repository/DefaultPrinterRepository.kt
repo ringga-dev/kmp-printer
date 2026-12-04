@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.manager.PrinterConnector
 import ngga.ring.printer.manager.PrinterConnectorFactory
 import ngga.ring.printer.manager.PrinterConnectorProvider
@@ -91,7 +92,11 @@ class DefaultPrinterRepository(
         }
     }
 
-    override fun monitorStatus(config: PrinterConfig, intervalMs: Long): Flow<PrinterStatus> = flow {
+    override fun monitorStatus(
+        config: PrinterConfig,
+        intervalMs: Long,
+        protocol: PrinterProtocol
+    ): Flow<PrinterStatus> = flow {
         val normalizedConfig = config.normalized()
         val connector = connectorFor(normalizedConfig)
         if (!connector.isConnected()) {
@@ -102,15 +107,16 @@ class DefaultPrinterRepository(
             return@flow
         }
 
-        statusMonitor.monitor(connector, intervalMs).collect { status ->
+        statusMonitor.monitor(connector, intervalMs, protocol).collect { status ->
             emit(status)
         }
     }
 
-    override suspend fun queryStatus(): PrinterStatus {
+    override suspend fun queryStatus(protocol: PrinterProtocol?): PrinterStatus {
         val connector = activeConnector ?: return PrinterStatus(isOnline = false)
         if (!connector.isConnected()) return PrinterStatus(isOnline = false)
-        return statusMonitor.queryStatus(connector)
+        val resolvedProtocol = protocol ?: activeConfig?.protocol ?: PrinterProtocol.ESC_POS
+        return statusMonitor.queryStatus(connector, resolvedProtocol)
     }
 
     override suspend fun disconnect() = mutex.withLock {

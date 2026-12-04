@@ -1,5 +1,7 @@
 package ngga.ring.printer.model
 
+import ngga.ring.printer.catalog.PrinterProtocol
+
 /**
  * Configuration for connecting to a thermal printer.
  * Standalone DTO to remove dependency on :data module.
@@ -43,6 +45,7 @@ data class PrinterConfig(
     val backoffJitterMs: Long = 500,
     val healthCheckIntervalMs: Long = 5_000,
     val healthCheckTimeoutMs: Long = 2_000,
+    val protocol: PrinterProtocol = PrinterProtocol.ESC_POS,
 ) {
     constructor(
         name: String,
@@ -82,6 +85,7 @@ data class PrinterConfig(
         backoffJitterMs: Long = 500,
         healthCheckIntervalMs: Long = 5_000,
         healthCheckTimeoutMs: Long = 2_000,
+        protocol: PrinterProtocol = PrinterProtocol.ESC_POS,
     ) : this(
         name = name,
         connectionType = connection.value,
@@ -119,7 +123,8 @@ data class PrinterConfig(
         backoffMultiplier = backoffMultiplier,
         backoffJitterMs = backoffJitterMs,
         healthCheckIntervalMs = healthCheckIntervalMs,
-        healthCheckTimeoutMs = healthCheckTimeoutMs
+        healthCheckTimeoutMs = healthCheckTimeoutMs,
+        protocol = protocol
     )
 
     constructor(
@@ -154,6 +159,7 @@ data class PrinterConfig(
         backoffJitterMs: Long = 500,
         healthCheckIntervalMs: Long = 5_000,
         healthCheckTimeoutMs: Long = 2_000,
+        protocol: PrinterProtocol = PrinterProtocol.ESC_POS,
     ) : this(
         name = name,
         connection = connection,
@@ -191,7 +197,8 @@ data class PrinterConfig(
         backoffMultiplier = backoffMultiplier,
         backoffJitterMs = backoffJitterMs,
         healthCheckIntervalMs = healthCheckIntervalMs,
-        healthCheckTimeoutMs = healthCheckTimeoutMs
+        healthCheckTimeoutMs = healthCheckTimeoutMs,
+        protocol = protocol
     )
 
     val connection: PrinterConnection

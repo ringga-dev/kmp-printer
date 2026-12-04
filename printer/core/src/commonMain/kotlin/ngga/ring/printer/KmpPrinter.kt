@@ -3,6 +3,7 @@ package ngga.ring.printer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.manager.PrinterConnectorFactory
 import ngga.ring.printer.manager.PrinterConnectorProvider
 import ngga.ring.printer.manager.PrinterPermissionManager
@@ -169,16 +170,27 @@ class KmpPrinter(
     /**
      * Monitors the real-time status of the connected printer.
      */
-    fun monitorStatus(config: PrinterConfig, intervalMs: Long = 2000): Flow<PrinterStatus> =
-        repository.monitorStatus(config, intervalMs)
+    @JvmOverloads
+    fun monitorStatus(
+        config: PrinterConfig,
+        intervalMs: Long = 2000,
+        protocol: PrinterProtocol = config.protocol
+    ): Flow<PrinterStatus> = repository.monitorStatus(config, intervalMs, protocol)
 
-    fun monitorStatus(device: PrinterDevice, profile: PrinterProfile = PrinterProfile.MM58, intervalMs: Long = 2000): Flow<PrinterStatus> =
-        monitorStatus(device.toPrinterConfig(profile), intervalMs)
+    @JvmOverloads
+    fun monitorStatus(
+        device: PrinterDevice,
+        profile: PrinterProfile = PrinterProfile.MM58,
+        intervalMs: Long = 2000,
+        protocol: PrinterProtocol = PrinterProtocol.ESC_POS
+    ): Flow<PrinterStatus> = monitorStatus(device.toPrinterConfig(profile), intervalMs, protocol)
 
     /**
-     * Queries the printer status once.
+     * Queries the printer status once, defaulting to the active printer's protocol.
      */
-    suspend fun queryStatus(): PrinterStatus = repository.queryStatus()
+    @JvmOverloads
+    suspend fun queryStatus(protocol: PrinterProtocol? = null): PrinterStatus =
+        repository.queryStatus(protocol)
 
     /**
      * Creates an isolated, dedicated [PrinterSession] for this config,

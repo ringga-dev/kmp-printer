@@ -3,6 +3,7 @@ package ngga.ring.printer.util.escpos
 import ngga.ring.printer.util.platform.encodeString
 import ngga.ring.printer.util.platform.ESCPosImageHelper as PlatformImageHelper
 import ngga.ring.printer.util.preview.PreviewBlock
+import ngga.ring.printer.util.preview.PreviewRaster
 import ngga.ring.printer.util.preview.PreviewResult
 import ngga.ring.printer.util.preview.from
 import ngga.ring.printer.model.PrintFileType
@@ -570,7 +571,14 @@ class ESCPosCommandBuilder(
         center: Boolean = false
     ): ESCPosCommandBuilder {
         if (center) alignCenter()
-        previewBlocks.add(PreviewBlock.Image(width, height, currentAlignment))
+        previewBlocks.add(
+            PreviewBlock.Image(
+                width = width,
+                height = height,
+                alignment = currentAlignment,
+                previewData = PreviewRaster(width, height, bytes)
+            )
+        )
         
         val widthBytes = (width + 7) / 8
         val xL = widthBytes % 256
