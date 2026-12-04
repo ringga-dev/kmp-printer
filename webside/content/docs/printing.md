@@ -1,8 +1,8 @@
 ---
 title: Printing
-description: Build receipts, send raw ESC/POS bytes, handle errors, and monitor status.
+description: Build ESC/POS receipts, TSPL labels, CPCL waybills, StarPRNT POS jobs, and monitor status.
 prev: /docs/diagnostics
-next: /docs/api-migration
+next: /docs/supported-printers
 ---
 
 ## Receipt DSL
@@ -114,3 +114,47 @@ printer.print(config) {
 ```
 
 Some printers ignore these commands or use vendor-specific alternatives. If output stays gray, check the adapter rating, thermal paper, printer head, and hardware density settings.
+
+## CPCL Mobile Waybills (`:printer:cpcl`)
+
+Build shipping labels and courier receipts for Zebra, Bixolon, HPRT, and TSC mobile CPCL printers:
+
+```kotlin
+import ngga.ring.printer.cpcl.CpclBarcode
+import ngga.ring.printer.cpcl.printCpcl
+
+printer.printCpcl(config, heightDots = 600, copies = 1) {
+    pageWidth(576)
+    setBold(1)
+    text(x = 24, y = 24, font = 7, size = 1, data = "EXPRESS WAYBILL")
+    setBold(0)
+    line(x0 = 24, y0 = 64, x1 = 552, y1 = 64, width = 3)
+    barcode(x = 24, y = 84, type = CpclBarcode.CODE128, data = "EXP99210", height = 80)
+    qrCode(x = 390, y = 220, data = "https://track.example/EXP99210", size = 5)
+    box(x0 = 24, y0 = 200, x1 = 552, y1 = 460, width = 2)
+}
+```
+
+## StarPRNT POS Receipts (`:printer:starprnt`)
+
+Print receipts, 1D/QR codes, raster bitmaps, and kick the cash drawer on Star Micronics printers:
+
+```kotlin
+import ngga.ring.printer.starprnt.StarPrntBarcode
+import ngga.ring.printer.starprnt.printStarPrnt
+
+printer.printStarPrnt(config) {
+    alignCenter()
+    bold(true)
+    textSize(width = 2, height = 2)
+    line("STAR CAFE POS")
+    textSize(1, 1)
+    bold(false)
+    divider('=')
+    segmentedLine("2x Americano", "Rp 50.000")
+    barcode("ORD-2026", type = StarPrntBarcode.CODE128)
+    qrCode("https://pos.example/ORD-2026", cellSize = 4)
+    cut(full = true)
+    openCashDrawer(pin = 0)
+}
+```

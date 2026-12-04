@@ -13,6 +13,29 @@ val config = PrinterConfig(
 )
 ```
 
+## Modular Packages Migration
+
+Starting from the modular architecture on `dev` (`v3` / `2.4.3-SNAPSHOT`), choose artifacts by capability:
+
+- **`io.github.ringga-dev:kmp_printer` (`:printer:umbrella`):** All-in-one bundle exposing `core`, `esc_pos`, `cpcl`, `starprnt`, and `ui` (`Compose Multiplatform`).
+- **`io.github.ringga-dev:kmp_printer-esc_pos`:** Headless receipt & label engine (ESC/POS, templates, NV logo caching, PDF/virtual renderers, TSPL labels); automatically pulls `kmp_printer-core`.
+- **`io.github.ringga-dev:kmp_printer-cpcl`:** Standalone CPCL mobile label/waybill module; automatically pulls `kmp_printer-core`.
+- **`io.github.ringga-dev:kmp_printer-starprnt`:** Standalone StarPRNT / Star Line POS module; automatically pulls `kmp_printer-core`.
+- **`io.github.ringga-dev:kmp_printer-ui`:** Standalone Compose Multiplatform UI components; automatically pulls `kmp_printer-core`.
+
+Because protocol DSLs are top-level Kotlin extension functions rather than methods hardcoded inside `KmpPrinter`, import them explicitly in files that call them directly:
+
+```kotlin
+import ngga.ring.printer.newCommandBuilder
+import ngga.ring.printer.print
+import ngga.ring.printer.printLabel
+import ngga.ring.printer.printTestPage
+import ngga.ring.printer.receiptService
+import ngga.ring.printer.util.preview.from
+import ngga.ring.printer.cpcl.printCpcl
+import ngga.ring.printer.starprnt.printStarPrnt
+```
+
 Use `PrinterConnection.BLE` as a short alias for `PrinterConnection.BLUETOOTH_LE`.
 
 ## Paper Profiles
@@ -142,7 +165,7 @@ printer.setLogger { event ->
 PRINTER_IT_TYPE=NETWORK
 PRINTER_IT_ADDRESS=192.168.1.50
 PRINTER_IT_PORT=9100
-./gradlew :printer:jvmTest
+./gradlew :printer:esc_pos:jvmTest
 ```
 
 The test is skipped unless `PRINTER_IT_TYPE` and `PRINTER_IT_ADDRESS` are set.

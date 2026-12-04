@@ -1,7 +1,7 @@
 ---
 title: API Migration
-description: Move from one large PrinterConfig to typed transport configs without breaking old code.
-prev: /docs/printing
+description: Move from monolithic kmp_printer or PrinterConfig to modular packages and typed configs.
+prev: /docs/supported-printers
 next: /docs/os-setup
 ---
 
@@ -57,4 +57,25 @@ val config = PrinterConfigs.bluetoothClassicLinuxRfcomm(
     name = "BT Printer",
     macAddress = "AA:BB:CC:DD:EE:FF"
 )
+```
+
+## Modular Artifacts
+
+You can use the all-in-one umbrella or pick standalone modules depending on your app:
+
+- `io.github.ringga-dev:kmp_printer` — Umbrella (`core` + `esc_pos` + `cpcl` + `starprnt` + `ui`)
+- `io.github.ringga-dev:kmp_printer-esc_pos` — Headless ESC/POS & TSPL engine + `kmp_printer-core`
+- `io.github.ringga-dev:kmp_printer-cpcl` — CPCL mobile label/waybill engine + `kmp_printer-core`
+- `io.github.ringga-dev:kmp_printer-starprnt` — StarPRNT POS engine + `kmp_printer-core`
+- `io.github.ringga-dev:kmp_printer-ui` — Compose Multiplatform UI components + `kmp_printer-core`
+
+Import protocol DSL extensions directly where used:
+
+```kotlin
+import ngga.ring.printer.newCommandBuilder
+import ngga.ring.printer.print
+import ngga.ring.printer.printLabel
+import ngga.ring.printer.printTestPage
+import ngga.ring.printer.cpcl.printCpcl
+import ngga.ring.printer.starprnt.printStarPrnt
 ```

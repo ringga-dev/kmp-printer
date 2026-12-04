@@ -1,29 +1,43 @@
 # 🖨️ KmpPrinter
 
-**Kotlin Multiplatform ESC/POS Thermal Printing Library**
+**Kotlin Multiplatform Thermal Printing Library (ESC/POS, TSPL, CPCL, StarPRNT & Compose UI)**
 
 [![GitHub Release](https://img.shields.io/github/v/release/ringga-dev/kmp-printer?style=flat&logo=github&color=blue)](https://github.com/ringga-dev/kmp-printer/releases)
 [![License](https://img.shields.io/github/license/ringga-dev/kmp-printer?style=flat&color=green)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/ringga-dev/kmp-printer?style=flat&logo=github)](https://github.com/ringga-dev/kmp-printer/stargazers)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.1.x-blueviolet?style=flat&logo=kotlin)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-blueviolet?style=flat&logo=kotlin)](https://kotlinlang.org)
 [![CI](https://img.shields.io/github/actions/workflow/status/ringga-dev/kmp-printer/ci.yml?style=flat&logo=githubactions&label=CI)](https://github.com/ringga-dev/kmp-printer/actions/workflows/ci.yml)
 
-A single unified API for thermal printer discovery, connection, ESC/POS receipt building, and status monitoring — across **Android, iOS, JVM/Desktop, JS, and WasmJS**.
+A modular Kotlin Multiplatform printing suite for printer discovery, transport connections, **ESC/POS**, **TSPL**, **CPCL**, **StarPRNT**, status monitoring, and adaptive **Compose Multiplatform UI** — across **Android, iOS, JVM/Desktop, JS, and WasmJS**.
 
 
 ---
 
 ## ✨ Features
 
+- ✅ **Modular Artifacts** — Install all-in-one `kmp_printer` or standalone modules (`esc_pos`, `cpcl`, `starprnt`, `ui`) sharing `kmp_printer-core`
 - ✅ **Multiplatform** — Android, iOS, JVM/Desktop, JS, WasmJS
 - ✅ **Multiple Transports** — Bluetooth Classic, BLE, USB, Network TCP, Serial, Virtual
-- ✅ **ESC/POS Receipt DSL** — text styling, alignment, tables, dividers, images, barcodes, QR codes
-- ✅ **Flow-based Discovery** — reactive printer scanning via Kotlin coroutines
-- ✅ **Status Monitoring** — real-time paper out, cover open, error detection
-- ✅ **Chunked Sending** — prevents printer buffer overflow
-- ✅ **Concurrency Protection** — built-in mutex for safe multi-thread printing
-- ✅ **Preview Rendering** — render receipts virtually for UI preview
-- ✅ **MIT Licensed** — free for commercial and personal use
+- ✅ **Multi-Protocol Builders** — ESC/POS receipts/templates, TSPL labels, CPCL courier waybills, and StarPRNT / Star Line Mode POS
+- ✅ **Built-in Printer Catalogs** — Official brand & model specs (`Epson`, `XPrinter`, `Bixolon`, `Zebra`, `HPRT`, `Star Micronics`, `TSC`, `Sunmi`, etc.)
+- ✅ **Flow-based Discovery** — Reactive printer scanning via Kotlin coroutines
+- ✅ **Status Monitoring** — Real-time paper out, cover open, error detection
+- ✅ **Chunked Sending & Concurrency** — Buffer-safe chunked dispatch with mutex protection
+- ✅ **Preview & File Rendering** — Virtual receipt preview, Compose UI components, image & PDF printing
+- ✅ **MIT Licensed** — Free for commercial and personal use
+
+---
+
+## 📦 Modular Packages
+
+| Artifact | Purpose | Pulls Automatically |
+|---|---|---|
+| `io.github.ringga-dev:kmp_printer` | All-in-one umbrella (all protocols + Compose UI + `KmpPrinterCatalog`) | All 5 submodules below |
+| `io.github.ringga-dev:kmp_printer-esc_pos` | ESC/POS receipts, templates, NV logo caching, PDF/virtual rendering, TSPL labels | `kmp_printer-core` |
+| `io.github.ringga-dev:kmp_printer-cpcl` | CPCL mobile label & shipping waybill commands (`printCpcl`, `CpclCommandBuilder`) | `kmp_printer-core` |
+| `io.github.ringga-dev:kmp_printer-starprnt` | Star Micronics POS commands (`printStarPrnt`, `StarPrntCommandBuilder`) | `kmp_printer-core` |
+| `io.github.ringga-dev:kmp_printer-ui` | Compose Multiplatform discovery, badge, card & receipt preview components | `kmp_printer-core` |
+| `io.github.ringga-dev:kmp_printer-core` | Transports, `KmpPrinter`, `PrinterSession`, diagnostics, image/charset helpers | — |
 
 ---
 
@@ -81,7 +95,7 @@ kotlin {
 }
 ```
 
-> **Supported Printer Catalogs:** Every protocol module ships a built-in brand & model catalog (`EscPosSupportedPrinters`, `TsplSupportedPrinters`, `CpclSupportedPrinters`, `StarPrntSupportedPrinters`), or query all bundled models via `KmpPrinterCatalog` in `:printer:umbrella`.
+> **Dev Snapshot (`dev` branch):** Gunakan `https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo-dev` dengan versi `2.4.3-SNAPSHOT` (lihat `Dev Snapshot CI/CD` untuk build `dev` terbaru).
 
 > **Maven users:**
 > ```xml
@@ -203,9 +217,11 @@ kitchenSession.print { line("Pesanan Dapur") }
 
 ### 🏷️ TSPL Label Printing (Stiker & Barcode)
 
-Dukungan pembuatan stiker label thermal (TSC/TSPL protocol):
+Dukungan pembuatan stiker label thermal (TSC/TSPL protocol di `:printer:esc_pos`):
 
 ```kotlin
+import ngga.ring.printer.printLabel
+
 printer.printLabel(cashierUsb, widthMm = 40.0, heightMm = 30.0) {
     direction(0)
     text(x = 10, y = 10, content = "PRODUK UTAMA", font = "3")
@@ -213,6 +229,71 @@ printer.printLabel(cashierUsb, widthMm = 40.0, heightMm = 30.0) {
     qrcode(x = 200, y = 45, data = "https://example.com")
     print(sets = 1, copies = 1)
 }
+```
+
+### 🚚 CPCL Mobile Waybill Printing (`:printer:cpcl`)
+
+Cetak resi ekspedisi dan label mobile Zebra / Bixolon / HPRT via `printCpcl`:
+
+```kotlin
+import ngga.ring.printer.cpcl.CpclBarcode
+import ngga.ring.printer.cpcl.CpclSupportedPrinters
+import ngga.ring.printer.cpcl.printCpcl
+
+val zebraSpec = CpclSupportedPrinters.findModel("ZQ520").first()
+val zebraConfig = zebraSpec.toPrinterConfig(address = "AA:BB:CC:DD:EE:FF")
+
+printer.printCpcl(zebraConfig, heightDots = 600, copies = 1) {
+    pageWidth(576)
+    setBold(1)
+    text(x = 24, y = 24, font = 7, size = 1, data = "EXPRESS WAYBILL")
+    setBold(0)
+    line(x0 = 24, y0 = 64, x1 = 552, y1 = 64, width = 3)
+    barcode(x = 24, y = 84, type = CpclBarcode.CODE128, data = "EXP99210", height = 80)
+    qrCode(x = 390, y = 220, data = "https://track.example/EXP99210", size = 5)
+    box(x0 = 24, y0 = 200, x1 = 552, y1 = 460, width = 2)
+}
+```
+
+### 🧾 StarPRNT POS Printing (`:printer:starprnt`)
+
+Cetak struk Star Line Mode / Raster untuk printer kasir Star Micronics (`TSP100III`, `TSP650II`, `mPOP`, `mC-Print3`):
+
+```kotlin
+import ngga.ring.printer.starprnt.StarPrntBarcode
+import ngga.ring.printer.starprnt.StarPrntSupportedPrinters
+import ngga.ring.printer.starprnt.printStarPrnt
+
+val starSpec = StarPrntSupportedPrinters.findModel("TSP100III").first()
+val starConfig = starSpec.toPrinterConfig(address = "192.168.1.77")
+
+printer.printStarPrnt(starConfig) {
+    alignCenter()
+    bold(true)
+    textSize(width = 2, height = 2)
+    line("STAR CAFE POS")
+    textSize(1, 1)
+    bold(false)
+    divider('=')
+    segmentedLine("2x Americano", "Rp 50.000")
+    barcode("ORD-2026", type = StarPrntBarcode.CODE128)
+    qrCode("https://pos.example/ORD-2026", cellSize = 4)
+    cut(full = true)
+    openCashDrawer(pin = 0)
+}
+```
+
+### 📚 Supported Printer Catalog (`KmpPrinterCatalog`)
+
+Query brand & model printer yang didukung dan langsung konversi menjadi `PrinterConfig`:
+
+```kotlin
+import ngga.ring.printer.KmpPrinterCatalog
+import ngga.ring.printer.catalog.PrinterProtocol
+
+val mobileLabelPrinters = KmpPrinterCatalog.byProtocol(PrinterProtocol.CPCL)
+val epsonModels = KmpPrinterCatalog.byBrand("Epson")
+val config = KmpPrinterCatalog.findModel("TM-T82").first().toPrinterConfig(address = "192.168.1.50")
 ```
 
 ### 🌍 Arabic & RTL Text Shaping
