@@ -30,6 +30,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ngga.ring.printer.ui.graphics.ReceiptBarcodeCanvas
+import ngga.ring.printer.ui.graphics.ReceiptQrCodeCanvas
 import ngga.ring.printer.ui.theme.ReceiptPaperTheme
 import ngga.ring.printer.util.escpos.TextAlignment
 import ngga.ring.printer.util.preview.LineType
@@ -146,35 +148,8 @@ private fun DefaultLineRenderer(
                 modifier = Modifier.padding(vertical = 4.dp)
             )
         }
-        LineType.BARCODE, LineType.QR_CODE -> {
-            Surface(
-                color = theme.dividerColor.copy(alpha = 0.2f),
-                shape = RoundedCornerShape(4.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = if (line.type == LineType.BARCODE) "||||| BARCODE |||||" else "[ QR CODE ]",
-                        fontFamily = theme.fontFamily,
-                        fontWeight = FontWeight.Bold,
-                        color = theme.textColor,
-                        fontSize = 11.sp
-                    )
-                    Text(
-                        text = line.content,
-                        fontFamily = theme.fontFamily,
-                        color = theme.textColor.copy(alpha = 0.8f),
-                        fontSize = 10.sp,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-        }
+        LineType.BARCODE -> ReceiptBarcodeCanvas(data = line.content, theme = theme)
+        LineType.QR_CODE -> ReceiptQrCodeCanvas(data = line.content, theme = theme)
         LineType.IMAGE -> {
             Surface(
                 color = theme.dividerColor.copy(alpha = 0.25f),
