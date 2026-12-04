@@ -1,0 +1,302 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-ui/2.4.3-SNAPSHOT/kmp_printer-ui-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-ui",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.10.0-alpha05"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.components",
+          "module": "components-resources",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material",
+          "module": "material-icons-extended",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "ui-iosArm64Main-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_ui-iosarm64-2.4.3-SNAPSHOT.klib",
+          "size": 95968,
+          "sha512": "ee7bdd75dbb258335c210f465a7270ce0c73ed122573e6e09042dc6831ef496de34d9dee984041c5b6f6b294b1999914e9044e9792c803d0ecf95166563c5e69",
+          "sha256": "7827fb4e3de7fc9c3564c1e72f3fbeee87649572889db812d339335a460e9804",
+          "sha1": "e5f059c368fbdd4c51b34f59508cec17ea6d9cac",
+          "md5": "387229b6c5e013385ad8b26ee0068990"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-ui-iosarm64-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_ui-iosarm64-2.4.3-SNAPSHOT-sources.jar",
+          "size": 16311,
+          "sha512": "873c766f2fe25bc51ef1fae15169019b044afe4fa874031d813d8a73856b83af39fef0f15cebb30e341fceef9cdd6a2af6d66e1109526df24dcd65519a8ab5ef",
+          "sha256": "c2ae7b081e0734459131b7ef162713918ee7979aa2f3a9746b75b50d2e5aaebe",
+          "sha1": "669ec00ceb4c06d6eea68886f2a31cbe40bea181",
+          "md5": "39a04426fe85efb3951874eafdc8f6b3"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.10.0-alpha05"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.components",
+          "module": "components-resources",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material",
+          "module": "material-icons-extended",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-ui-2.4.3-SNAPSHOT.kotlin_resources.zip",
+          "url": "kmp_printer_ui-iosarm64-2.4.3-SNAPSHOT-kotlin_resources.kotlin_resources.zip",
+          "size": 334,
+          "sha512": "d77fa08a3f56f7729c5485046c8df0e20c4475f0b7218003fcc2c7f21fa5922cb4dad25ddf754bbbf82d7f96809b366a07ffd2183083d4f0a12476e557d2de29",
+          "sha256": "fa5bbf9d6f426c8c6ac9097507de7cb251ca4d984e0205fbcca77026c63772d2",
+          "sha1": "4b268a3e26e7faf5f2c76294e58c03a30005dfaa",
+          "md5": "c0956ec6008a257fd145196cafdfc96a"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.10.0-alpha05"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.components",
+          "module": "components-resources",
+          "version": {
+            "requires": "1.10.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material",
+          "module": "material-icons-extended",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-ui-iosarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "url": "kmp_printer_ui-iosarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "size": 261,
+          "sha512": "457253a401e2425d0c2ea9a5701f87f72fd8d539b6148c4b1169ae5486a650be7496e1ab04b01ba4d619a83faa5c69670a0fc75118a69503bad306d01df03f4d",
+          "sha256": "be57782e7946d02e83a308c1300c1febd6a5f6960873b3d2adfa9d61db851c71",
+          "sha1": "be946b0cb54b786ba260ebea05d3388de8b2cd5f",
+          "md5": "864e0887daf21c8b815654d678200ec4"
+        }
+      ]
+    }
+  ]
+}

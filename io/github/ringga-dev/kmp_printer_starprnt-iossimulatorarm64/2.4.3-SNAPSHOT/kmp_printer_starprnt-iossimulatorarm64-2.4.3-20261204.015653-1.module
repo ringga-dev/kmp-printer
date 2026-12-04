@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-starprnt/2.4.3-SNAPSHOT/kmp_printer-starprnt-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-starprnt",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "starprnt-iosSimulatorArm64Main-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_starprnt-iossimulatorarm64-2.4.3-SNAPSHOT.klib",
+          "size": 22732,
+          "sha512": "f1e9cc58cc4f84b6ee854d8a1e42ecc63d712f0568c824167d64dc660f9dcf53b50be81d8db6389533037f3d17abb6cdd15126f32597ddc13bad5efc334c77ad",
+          "sha256": "3dfe96a55237e429c3e016ce032ed8f760ad941ec94f4484c9647c1a58b57574",
+          "sha1": "0ad5d69c2835da131be08eb5b48f2ac5d038a0aa",
+          "md5": "44ef0a28411ac9fe653e785365a69a2f"
+        }
+      ]
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-iossimulatorarm64-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_starprnt-iossimulatorarm64-2.4.3-SNAPSHOT-sources.jar",
+          "size": 4721,
+          "sha512": "e84d2bfb34074d6942325bec52a5d0c0f7b4c435760f8a9fffc4baeab07b7537d4b4ba38da996fd2937959f1511307a52efb246815554b965207ff249c5fc9c1",
+          "sha256": "e1bd29f2de16f179f2af63d5698ab7591bb872b45b329553d739a2b639f8af05",
+          "sha1": "bdcf19b38636d60df73cfee322e1f83a9b82d5df",
+          "md5": "a6841e03356787be5acfe4c288b6b0dd"
+        }
+      ]
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-iossimulatorarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "url": "kmp_printer_starprnt-iossimulatorarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "size": 261,
+          "sha512": "7a63df3c6ae6fd69613c9769841eeb6beb7b4fbd5299a0dc2790dd2ed152f1b38f7f7581dbc20ac3937800343078b9f497d2248cea8b80dff8da7bb32f6fa3fc",
+          "sha256": "912e909d221430679c506e53f29288a01087dc2cf80d9e7cf82dc84616ce1952",
+          "sha1": "b0913c50905fe18a8c836750f4d1b79b7ae3b55e",
+          "md5": "5dfe20e974ba6a141be0bed57c43c5d6"
+        }
+      ]
+    }
+  ]
+}

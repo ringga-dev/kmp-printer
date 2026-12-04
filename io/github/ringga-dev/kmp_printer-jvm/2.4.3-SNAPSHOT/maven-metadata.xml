@@ -3,65 +3,65 @@
   <groupId>io.github.ringga-dev</groupId>
   <artifactId>kmp_printer-jvm</artifactId>
   <versioning>
-    <lastUpdated>20261203162113</lastUpdated>
+    <lastUpdated>20261204015653</lastUpdated>
     <snapshot>
-      <timestamp>20261203.162113</timestamp>
+      <timestamp>20261204.015653</timestamp>
       <buildNumber>1</buildNumber>
     </snapshot>
     <snapshotVersions>
       <snapshotVersion>
-        <classifier>javadoc</classifier>
-        <extension>jar</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
-      </snapshotVersion>
-      <snapshotVersion>
-        <extension>module.asc</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
-      </snapshotVersion>
-      <snapshotVersion>
-        <extension>jar</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
-      </snapshotVersion>
-      <snapshotVersion>
-        <extension>pom</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
-      </snapshotVersion>
-      <snapshotVersion>
-        <classifier>sources</classifier>
-        <extension>jar.asc</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
-      </snapshotVersion>
-      <snapshotVersion>
         <classifier>sources</classifier>
         <extension>jar</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
-      </snapshotVersion>
-      <snapshotVersion>
-        <extension>module</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
       </snapshotVersion>
       <snapshotVersion>
         <extension>pom.asc</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <extension>jar.asc</extension>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <extension>jar</extension>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <extension>module.asc</extension>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <classifier>javadoc</classifier>
+        <extension>jar</extension>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <extension>module</extension>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <extension>pom</extension>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
       </snapshotVersion>
       <snapshotVersion>
         <classifier>javadoc</classifier>
         <extension>jar.asc</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
       </snapshotVersion>
       <snapshotVersion>
+        <classifier>sources</classifier>
         <extension>jar.asc</extension>
-        <value>2.4.3-20261203.162113-1</value>
-        <updated>20261203162113</updated>
+        <value>2.4.3-20261204.015653-1</value>
+        <updated>20261204015653</updated>
       </snapshotVersion>
     </snapshotVersions>
   </versioning>

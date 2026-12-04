@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../kmp_printer-starprnt/2.4.3-SNAPSHOT/kmp_printer-starprnt-2.4.3-SNAPSHOT.module",
+    "group": "io.github.ringga-dev",
+    "module": "kmp_printer-starprnt",
+    "version": "2.4.3-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.5"
+    }
+  },
+  "variants": [
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "starprnt-iosArm64Main-2.4.3-SNAPSHOT.klib",
+          "url": "kmp_printer_starprnt-iosarm64-2.4.3-SNAPSHOT.klib",
+          "size": 22666,
+          "sha512": "dcfc90d9af686918c6aa9e44d58a34ce48eeb43f8bcd9a2b7f29e4cd3052e7635193ba013234f162c0f82b5ef4107a22683eb7866bee7c0477f1d8781287e58f",
+          "sha256": "29151129c59a19cd383ac2e91e8e4fe3ebe244a0e4753da1df76c542910d4a4f",
+          "sha1": "acd635c64fb09acf1b05882fa9cf11f5aad7cb55",
+          "md5": "45c268628b013f1e0d2d3774a3863dbe"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-iosarm64-2.4.3-SNAPSHOT-sources.jar",
+          "url": "kmp_printer_starprnt-iosarm64-2.4.3-SNAPSHOT-sources.jar",
+          "size": 4721,
+          "sha512": "e84d2bfb34074d6942325bec52a5d0c0f7b4c435760f8a9fffc4baeab07b7537d4b4ba38da996fd2937959f1511307a52efb246815554b965207ff249c5fc9c1",
+          "sha256": "e1bd29f2de16f179f2af63d5698ab7591bb872b45b329553d739a2b639f8af05",
+          "sha1": "bdcf19b38636d60df73cfee322e1f83a9b82d5df",
+          "md5": "a6841e03356787be5acfe4c288b6b0dd"
+        }
+      ]
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.ringga-dev",
+          "module": "kmp_printer-core",
+          "version": {
+            "requires": "2.4.3-SNAPSHOT"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kmp_printer-starprnt-iosarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "url": "kmp_printer_starprnt-iosarm64-2.4.3-SNAPSHOT-metadata.jar",
+          "size": 261,
+          "sha512": "7a63df3c6ae6fd69613c9769841eeb6beb7b4fbd5299a0dc2790dd2ed152f1b38f7f7581dbc20ac3937800343078b9f497d2248cea8b80dff8da7bb32f6fa3fc",
+          "sha256": "912e909d221430679c506e53f29288a01087dc2cf80d9e7cf82dc84616ce1952",
+          "sha1": "b0913c50905fe18a8c836750f4d1b79b7ae3b55e",
+          "md5": "5dfe20e974ba6a141be0bed57c43c5d6"
+        }
+      ]
+    }
+  ]
+}
