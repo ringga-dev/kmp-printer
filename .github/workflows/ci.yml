@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - dev
   pull_request:
   workflow_dispatch:
 
@@ -41,16 +42,16 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run JVM tests
-        run: ./gradlew :printer:jvmTest :printer-ui:jvmTest --no-daemon
+        run: ./gradlew :printer:core:jvmTest :printer:esc_pos:jvmTest :printer:cpcl:jvmTest :printer:starprnt:jvmTest :printer:ui:jvmTest :printer:umbrella:jvmTest --no-daemon
 
       - name: Compile KMP targets
-        run: ./gradlew :printer:compileKotlinMetadata :printer:compileKotlinJs :printer:compileKotlinWasmJs :printer-ui:compileKotlinMetadata :printer-ui:compileKotlinJs :printer-ui:compileKotlinWasmJs --no-daemon
+        run: ./gradlew :printer:core:compileKotlinMetadata :printer:core:compileKotlinJs :printer:core:compileKotlinWasmJs :printer:esc_pos:compileKotlinMetadata :printer:esc_pos:compileKotlinJs :printer:esc_pos:compileKotlinWasmJs :printer:cpcl:compileKotlinMetadata :printer:cpcl:compileKotlinJs :printer:cpcl:compileKotlinWasmJs :printer:starprnt:compileKotlinMetadata :printer:starprnt:compileKotlinJs :printer:starprnt:compileKotlinWasmJs :printer:ui:compileKotlinMetadata :printer:ui:compileKotlinJs :printer:ui:compileKotlinWasmJs :printer:umbrella:compileKotlinMetadata :printer:umbrella:compileKotlinJs :printer:umbrella:compileKotlinWasmJs --no-daemon
 
       - name: Compile Android library
-        run: ./gradlew :printer:compileDebugKotlinAndroid :printer-ui:compileDebugKotlinAndroid --no-daemon
+        run: ./gradlew :printer:core:compileDebugKotlinAndroid :printer:esc_pos:compileDebugKotlinAndroid :printer:cpcl:compileDebugKotlinAndroid :printer:starprnt:compileDebugKotlinAndroid :printer:ui:compileDebugKotlinAndroid :printer:umbrella:compileDebugKotlinAndroid --no-daemon
 
       - name: Run Android unit tests
-        run: ./gradlew :printer:testDebugUnitTest :printer-ui:testDebugUnitTest --no-daemon
+        run: ./gradlew :printer:core:testDebugUnitTest :printer:esc_pos:testDebugUnitTest :printer:cpcl:testDebugUnitTest :printer:starprnt:testDebugUnitTest :printer:ui:testDebugUnitTest :printer:umbrella:testDebugUnitTest --no-daemon
 
       - name: Set up Chrome
         uses: browser-actions/setup-chrome@v1
@@ -58,7 +59,7 @@ jobs:
           chrome-version: stable
 
       - name: Run JS & WasmJS tests in Chrome headless
-        run: ./gradlew :printer:jsBrowserTest :printer:wasmJsBrowserTest --no-daemon
+        run: ./gradlew :printer:core:jsBrowserTest :printer:esc_pos:jsBrowserTest :printer:cpcl:jsBrowserTest :printer:starprnt:jsBrowserTest :printer:umbrella:jsBrowserTest :printer:core:wasmJsBrowserTest :printer:esc_pos:wasmJsBrowserTest :printer:cpcl:wasmJsBrowserTest :printer:starprnt:wasmJsBrowserTest :printer:umbrella:wasmJsBrowserTest --no-daemon
 
       - name: Compile shared sample module
         run: ./gradlew :shared:compileKotlinJvm :shared:compileKotlinJs :shared:compileDebugKotlinAndroid --no-daemon

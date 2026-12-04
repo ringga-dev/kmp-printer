@@ -18,11 +18,11 @@ Add the dependency to your `commonMain` source set:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            // Core engine
-            implementation("io.github.ringga-dev:kmp_printer:1.0.0")
-            
-            // UI Components (Compose Multiplatform)
-            implementation("io.github.ringga-dev:kmp_printer-ui:1.0.0")
+            // UI Components (automatically brings kmp_printer-core via api)
+            implementation("io.github.ringga-dev:kmp_printer-ui:2.4.2")
+
+            // Optional: add protocol modules or use umbrella kmp_printer instead
+            // implementation("io.github.ringga-dev:kmp_printer-esc_pos:2.4.2")
         }
     }
 }

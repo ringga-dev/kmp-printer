@@ -7,10 +7,30 @@ next: /docs/transports
 ## Install
 
 ```kotlin
+// settings.gradle.kts
+repositories {
+    google()
+    mavenCentral()
+    maven { url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo") }
+    // Optional dev snapshot channel (`2.4.3-SNAPSHOT`)
+    maven { url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo-dev") }
+}
+```
+
+```kotlin
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            // All-in-one Umbrella (includes ESC/POS, TSPL, CPCL, StarPRNT + Compose UI)
             implementation("io.github.ringga-dev:kmp_printer:2.4.2")
+
+            // Or install individual modules (each pulls kmp_printer-core automatically)
+            // implementation("io.github.ringga-dev:kmp_printer-esc_pos:2.4.2")
+            // implementation("io.github.ringga-dev:kmp_printer-cpcl:2.4.2")
+            // implementation("io.github.ringga-dev:kmp_printer-starprnt:2.4.2")
+            // implementation("io.github.ringga-dev:kmp_printer-ui:2.4.2")
+
+            // Latest dev channel snapshot: replace version with `2.4.3-SNAPSHOT`
         }
     }
 }
