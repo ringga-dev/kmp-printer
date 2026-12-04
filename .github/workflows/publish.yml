@@ -161,11 +161,39 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Build XCFrameworks
-        run: ./gradlew :printer:core:assembleKmpPrinterCoreReleaseXCFramework :printer:esc_pos:assembleKmpPrinterEscPosReleaseXCFramework :printer:cpcl:assembleKmpPrinterCpclReleaseXCFramework :printer:starprnt:assembleKmpPrinterStarPrntReleaseXCFramework :printer:ui:assembleKmpPrinterUiReleaseXCFramework :printer:umbrella:assembleKmpPrinterReleaseXCFramework --no-daemon
+      - name: Build XCFrameworks (Submodules)
+        run: |
+          ./gradlew \
+            :printer:core:assembleKmpPrinterCoreReleaseXCFramework \
+            :printer:esc_pos:assembleKmpPrinterEscPosReleaseXCFramework \
+            :printer:cpcl:assembleKmpPrinterCpclReleaseXCFramework \
+            :printer:starprnt:assembleKmpPrinterStarPrntReleaseXCFramework \
+            :printer:ui:assembleKmpPrinterUiReleaseXCFramework \
+            --no-daemon --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx1536m -Dfile.encoding=UTF-8" \
+            -Pkotlin.native.disableCompilerDaemon=true \
+            "-Pkotlin.native.jvmArgs=-Xmx2560m"
+
+      - name: Build XCFramework (Umbrella)
+        run: |
+          ./gradlew :printer:umbrella:assembleKmpPrinterReleaseXCFramework \
+            --no-daemon --max-workers=1 \
+            -Dorg.gradle.jvmargs="-Xmx1024m -Dfile.encoding=UTF-8" \
+            -Pkotlin.native.disableCompilerDaemon=true \
+            "-Pkotlin.native.jvmArgs=-Xmx5120m"
 
       - name: Run iOS simulator tests
-        run: ./gradlew :printer:core:iosSimulatorArm64Test :printer:esc_pos:iosSimulatorArm64Test :printer:cpcl:iosSimulatorArm64Test :printer:starprnt:iosSimulatorArm64Test :printer:umbrella:iosSimulatorArm64Test --no-daemon
+        run: |
+          ./gradlew \
+            :printer:core:iosSimulatorArm64Test \
+            :printer:esc_pos:iosSimulatorArm64Test \
+            :printer:cpcl:iosSimulatorArm64Test \
+            :printer:starprnt:iosSimulatorArm64Test \
+            :printer:umbrella:iosSimulatorArm64Test \
+            --no-daemon --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx1536m -Dfile.encoding=UTF-8" \
+            -Pkotlin.native.disableCompilerDaemon=true \
+            "-Pkotlin.native.jvmArgs=-Xmx2560m"
 
       - name: Zip XCFrameworks
         shell: bash
