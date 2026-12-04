@@ -67,7 +67,7 @@ dependencyResolutionManagement {
         maven {
             url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo")
         }
-        // Optional: dev snapshot channel (`2.4.3-SNAPSHOT`)
+        // Optional: dev snapshot channel (`3.0.0-SNAPSHOT`)
         maven {
             url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo-dev")
         }
@@ -95,7 +95,7 @@ kotlin {
 }
 ```
 
-> **Dev Snapshot (`dev` branch):** Gunakan `https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo-dev` dengan versi `2.4.3-SNAPSHOT` (lihat `Dev Snapshot CI/CD` untuk build `dev` terbaru).
+> **Dev Snapshot (`dev` branch):** Gunakan `https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo-dev` dengan versi `3.0.0-SNAPSHOT` (lihat `Dev Snapshot CI/CD` untuk build `dev` terbaru).
 
 > **Maven users:**
 > ```xml

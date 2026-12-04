@@ -160,3 +160,36 @@ printer.printStarPrnt(config) {
     openCashDrawer(pin = 0)
 }
 ```
+
+## Markdown & Mini-HTML Receipts (`:printer:esc_pos`)
+
+Render formatted Markdown or mini-HTML directly into ESC/POS commands:
+
+```kotlin
+import ngga.ring.printer.util.markup.html
+import ngga.ring.printer.util.markup.markdown
+
+printer.print(config) {
+    initialize()
+    markdown(
+        """
+        # COFFEE HOUSE
+        ---
+        | Item | Qty | Total |
+        | --- | :-: | ---: |
+        | Espresso | 2 | 44.000 |
+        ---
+        **Total:** Rp 44.000
+        """.trimIndent()
+    )
+    html("<center><p>Status: <b>LUNAS</b></p></center>")
+    feed(3)
+    cut()
+}
+```
+
+## Multi-Protocol Preview, Status & Persistent Queue
+
+- **Virtual Preview**: `ESCPosCommandBuilder.preview()`, `TsplCommandBuilder.preview()`, `CpclCommandBuilder.preview()`, and `StarPrntCommandBuilder.preview()` produce a unified `PreviewResult`.
+- **Protocol Status Queries**: `PrinterStatusMonitor.queryStatus(connector, PrinterProtocol.TSPL)` (supports `ESC_POS`, `TSPL`, `CPCL`, and `STAR_PRNT`).
+- **Crash-Safe Offline Queue (JVM & Android)**: Pass `FilePrintJobStore(queueDir)` to `printer.openSession(config, jobStore)` so queued jobs survive app restarts.

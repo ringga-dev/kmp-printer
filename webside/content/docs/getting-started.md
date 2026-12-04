@@ -14,7 +14,7 @@ repositories {
     google()
     mavenCentral()
     maven { url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo") }
-    // Optional dev snapshot channel (`2.4.3-SNAPSHOT`)
+    // Optional dev snapshot channel (`3.0.0-SNAPSHOT`)
     maven { url = uri("https://raw.githubusercontent.com/ringga-dev/kmp-printer/maven-repo-dev") }
 }
 ```
@@ -32,7 +32,7 @@ kotlin {
             // implementation("io.github.ringga-dev:kmp_printer-starprnt:3.0.0")
             // implementation("io.github.ringga-dev:kmp_printer-ui:3.0.0")
 
-            // Latest dev channel snapshot: replace version with `2.4.3-SNAPSHOT`
+            // Latest dev channel snapshot: replace version with `3.0.0-SNAPSHOT`
         }
     }
 }

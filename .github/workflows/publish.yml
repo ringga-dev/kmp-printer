@@ -144,6 +144,8 @@ jobs:
     name: Build iOS XCFramework
     needs: setup
     runs-on: macos-latest
+    outputs:
+      umbrella_checksum: ${{ steps.zip_xcf.outputs.umbrella_checksum }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -196,6 +198,7 @@ jobs:
             "-Pkotlin.native.jvmArgs=-Xmx2560m"
 
       - name: Zip XCFrameworks
+        id: zip_xcf
         shell: bash
         run: |
           for pair in \
@@ -209,7 +212,11 @@ jobs:
             mod="${pair%%:*}"
             fw="${pair##*:}"
             (cd "printer/${mod}/build/XCFrameworks/release" && zip -r "../../../${fw}.xcframework.zip" "${fw}.xcframework")
+            shasum -a 256 "printer/${mod}/${fw}.xcframework.zip" > "printer/${mod}/${fw}.xcframework.zip.sha256"
           done
+          checksum="$(swift package compute-checksum printer/umbrella/KmpPrinter.xcframework.zip)"
+          echo "KmpPrinter.xcframework.zip SwiftPM checksum: $checksum"
+          echo "umbrella_checksum=$checksum" >> "$GITHUB_OUTPUT"
 
       - name: Upload XCFrameworks
         uses: actions/upload-artifact@v4
@@ -217,11 +224,17 @@ jobs:
           name: kmp_printer-xcframework
           path: |
             printer/umbrella/KmpPrinter.xcframework.zip
+            printer/umbrella/KmpPrinter.xcframework.zip.sha256
             printer/core/KmpPrinterCore.xcframework.zip
+            printer/core/KmpPrinterCore.xcframework.zip.sha256
             printer/esc_pos/KmpPrinterEscPos.xcframework.zip
+            printer/esc_pos/KmpPrinterEscPos.xcframework.zip.sha256
             printer/cpcl/KmpPrinterCpcl.xcframework.zip
+            printer/cpcl/KmpPrinterCpcl.xcframework.zip.sha256
             printer/starprnt/KmpPrinterStarPrnt.xcframework.zip
+            printer/starprnt/KmpPrinterStarPrnt.xcframework.zip.sha256
             printer/ui/KmpPrinterUi.xcframework.zip
+            printer/ui/KmpPrinterUi.xcframework.zip.sha256
           if-no-files-found: error
 
   build-jvm:
@@ -433,6 +446,15 @@ jobs:
                 implementation("io.github.ringga-dev:kmp_printer:${{ needs.setup.outputs.lib_version }}")
                 // Or pick specific modules: kmp_printer-esc_pos, kmp_printer-cpcl, kmp_printer-starprnt, kmp_printer-ui
             }
+            ```
+            ### 🍎 Swift Package Manager (XCFramework)
+
+            ```swift
+            .binaryTarget(
+                name: "KmpPrinter",
+                url: "https://github.com/ringga-dev/kmp-printer/releases/download/v${{ needs.setup.outputs.lib_version }}/KmpPrinter.xcframework.zip",
+                checksum: "${{ needs.build-ios.outputs.umbrella_checksum }}"
+            )
             ```
           draft: false
           prerelease: false

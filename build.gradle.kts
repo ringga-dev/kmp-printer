@@ -79,6 +79,10 @@ tasks.register("syncDocumentationVersion") {
                     Regex("""releases/tag/v[0-9]+\.[0-9]+\.[0-9]+"""),
                     "releases/tag/v$version"
                 )
+                .replace(
+                    Regex("""[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT"""),
+                    "$version-SNAPSHOT"
+                )
 
             if (updated != original) {
                 file.writeText(updated)

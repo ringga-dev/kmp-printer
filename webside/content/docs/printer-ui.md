@@ -134,9 +134,22 @@ import ngga.ring.printer.util.ConnectionState
 fun PrinterHeader(state: ConnectionState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Active Printer: ")
-        PrinterStatusBadge(state = state)
+        PrinterStatusBadge(connectionState = state)
     }
 }
+```
+
+### 4. 💳 POS Checkout & Print Job Helpers
+`kmp_printer-ui` also ships `PrintJobDialog`, `CashNumpad`, and `CurrencyTextField` for rapid POS checkouts, alongside real Compose `Canvas` barcode and QR code previews inside `ThermalReceiptPreview`:
+
+```kotlin
+import ngga.ring.printer.ui.components.CashNumpad
+import ngga.ring.printer.ui.components.CurrencyTextField
+import ngga.ring.printer.ui.components.PrintJobDialog
+
+CurrencyTextField(value = amount, onValueChange = { amount = it }, label = "Total Bayar")
+CashNumpad(amount = amount, onAmountChange = { amount = it }, exactAmount = totalDue)
+PrintJobDialog(status = printStatus, onDismiss = { /* reset */ }, onRetry = { /* retry */ })
 ```
 
 ---
