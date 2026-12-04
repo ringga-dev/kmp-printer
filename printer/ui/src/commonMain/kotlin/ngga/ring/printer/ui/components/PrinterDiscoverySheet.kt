@@ -22,7 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -175,7 +175,7 @@ private fun DiscoveryContent(
         // Transport Filter Tabs
         if (availableTransports.size > 1) {
             val selectedIndex = availableTransports.indexOf(state.selectedTransport).coerceAtLeast(0)
-            ScrollableTabRow(
+            PrimaryScrollableTabRow(
                 selectedTabIndex = selectedIndex,
                 edgePadding = 16.dp,
                 divider = {}

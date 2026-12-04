@@ -39,6 +39,8 @@ fun HexDumpViewer(
     modifier: Modifier = Modifier,
     onCopied: (() -> Unit)? = null
 ) {
+    // LocalClipboardManager remains the commonMain-portable clipboard API across Android/JVM/JS/WasmJS.
+    @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
     val isDark = LocalThemeIsDark.current
     val bg = if (isDark) Color(0xFF141916) else Color(0xFF1E2622)

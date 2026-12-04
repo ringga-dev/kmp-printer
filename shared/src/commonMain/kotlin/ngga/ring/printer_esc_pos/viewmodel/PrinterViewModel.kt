@@ -14,6 +14,7 @@ import ngga.ring.printer.catalog.SupportedPrinterSpec
 import ngga.ring.printer.cpcl.CpclBarcode
 import ngga.ring.printer.cpcl.CpclCommandBuilder
 import ngga.ring.printer.cpcl.CpclSupportedPrinters
+import ngga.ring.printer.cpcl.CpclVirtualRenderer
 import ngga.ring.printer.cpcl.printCpcl
 import ngga.ring.printer.escpos.EscPosSupportedPrinters
 import ngga.ring.printer.model.*
@@ -24,15 +25,19 @@ import ngga.ring.printer.receiptService
 import ngga.ring.printer.starprnt.StarPrntBarcode
 import ngga.ring.printer.starprnt.StarPrntCommandBuilder
 import ngga.ring.printer.starprnt.StarPrntSupportedPrinters
+import ngga.ring.printer.starprnt.StarPrntVirtualRenderer
 import ngga.ring.printer.starprnt.printStarPrnt
 import ngga.ring.printer.util.ConnectionState
 import ngga.ring.printer.util.escpos.ESCPosConfig
 import ngga.ring.printer.util.escpos.TextAlignment
+import ngga.ring.printer.util.markup.html
+import ngga.ring.printer.util.markup.markdown
 import ngga.ring.printer.util.platform.ESCPosImageHelper
 import ngga.ring.printer.util.preview.PreviewBlock
 import ngga.ring.printer.util.preview.PreviewResult
 import ngga.ring.printer.util.preview.from
 import ngga.ring.printer.util.tspl.TsplCommandBuilder
+import ngga.ring.printer.util.tspl.TsplVirtualRenderer
 
 class PrinterViewModel : ViewModel() {
     private val printer = KmpPrinter()
@@ -121,6 +126,9 @@ class PrinterViewModel : ViewModel() {
 
     private val _protocolByteCount = MutableStateFlow(0)
     val protocolByteCount: StateFlow<Int> = _protocolByteCount.asStateFlow()
+
+    private val _protocolPreviewResult = MutableStateFlow(PreviewResult.EMPTY)
+    val protocolPreviewResult: StateFlow<PreviewResult> = _protocolPreviewResult.asStateFlow()
 
     private val _catalogProtocolFilter = MutableStateFlow<PrinterProtocol?>(null)
     val catalogProtocolFilter: StateFlow<PrinterProtocol?> = _catalogProtocolFilter.asStateFlow()
@@ -286,8 +294,9 @@ class PrinterViewModel : ViewModel() {
 
     fun startMonitoring() {
         stopMonitoring()
+        val cfg = _config.value
         _monitorJob = viewModelScope.launch {
-            printer.monitorStatus(_config.value, 2000).collect { status ->
+            printer.monitorStatus(cfg, 2000, cfg.protocol).collect { status ->
                 _printerHealth.value = status
             }
         }
@@ -295,7 +304,7 @@ class PrinterViewModel : ViewModel() {
 
     fun queryPrinterStatus() {
         viewModelScope.launch {
-            val status = printer.queryStatus()
+            val status = printer.queryStatus(_config.value.protocol)
             _printerHealth.value = status
             _discoveryLog.value = status.message.ifBlank {
                 if (status.isOnline) "Printer online" else "Printer offline"
@@ -980,10 +989,51 @@ class PrinterViewModel : ViewModel() {
         }
     }
 
+    fun previewMarkdownDemoReceipt() {
+        val builder = printer.newCommandBuilder(_config.value)
+            .initialize()
+            .markdown(
+                """
+                # KMP COFFEE SHOP
+                Jl. Sudirman No. 45, Jakarta
+                ---
+                **Kasir:** Andi | **Meja:** 04
+                | Menu | Qty | Total |
+                | --- | :-: | ---: |
+                | Espresso | 2 | 44.000 |
+                | Croissant | 1 | 21.000 |
+                ---
+                **TOTAL:** Rp 65.000
+                [x] Lunas via QRIS
+                """.trimIndent()
+            )
+            .html("<center><p>Wi-Fi: <b>KmpGuest2026</b></p></center>")
+            .feed(2)
+            .cut()
+        val preview = builder.preview()
+        val bytes = builder.build()
+        _previewResult.value = preview
+        _rawCommandHex.value = bytes.toHexDump()
+        _rawCommandBytes.value = bytes.size
+    }
+
     private fun updateProtocolPreview(protocol: PrinterProtocol, bytes: ByteArray, isTextProtocol: Boolean) {
         _activeStudioProtocol.value = protocol
         _protocolByteCount.value = bytes.size
         _protocolHexPreview.value = bytes.toHexDump()
+        _protocolPreviewResult.value = when (protocol) {
+            PrinterProtocol.CPCL -> CpclVirtualRenderer.preview(bytes)
+            PrinterProtocol.STAR_PRNT -> StarPrntVirtualRenderer.preview(
+                bytes,
+                ESCPosConfig(
+                    charsPerLine = _config.value.characterPerLine.coerceAtLeast(1),
+                    paperWidthDots = _config.value.paperWidthDots,
+                    charset = _config.value.charsetName
+                )
+            )
+            PrinterProtocol.TSPL -> TsplVirtualRenderer.preview(bytes)
+            PrinterProtocol.ESC_POS -> PreviewResult.EMPTY
+        }
         _protocolAsciiPreview.value = if (isTextProtocol) {
             bytes.decodeToString().trimEnd()
         } else {

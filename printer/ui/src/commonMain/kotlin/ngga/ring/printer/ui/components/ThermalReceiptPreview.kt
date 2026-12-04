@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ngga.ring.printer.ui.graphics.ReceiptBarcodeCanvas
+import ngga.ring.printer.ui.graphics.ReceiptImageCanvas
 import ngga.ring.printer.ui.graphics.ReceiptQrCodeCanvas
 import ngga.ring.printer.ui.theme.ReceiptPaperTheme
 import ngga.ring.printer.util.escpos.TextAlignment
@@ -151,21 +152,26 @@ private fun DefaultLineRenderer(
         LineType.BARCODE -> ReceiptBarcodeCanvas(data = line.content, theme = theme)
         LineType.QR_CODE -> ReceiptQrCodeCanvas(data = line.content, theme = theme)
         LineType.IMAGE -> {
-            Surface(
-                color = theme.dividerColor.copy(alpha = 0.25f),
-                shape = RoundedCornerShape(4.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-            ) {
-                Text(
-                    text = "🖼 ${line.content}",
-                    fontFamily = theme.fontFamily,
-                    color = theme.textColor,
-                    fontSize = 11.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(6.dp)
-                )
+            val raster = line.imageRaster
+            if (raster != null && raster.width > 0 && raster.height > 0 && raster.bitonalPacked.isNotEmpty()) {
+                ReceiptImageCanvas(raster = raster, alignment = line.alignment, theme = theme)
+            } else {
+                Surface(
+                    color = theme.dividerColor.copy(alpha = 0.25f),
+                    shape = RoundedCornerShape(4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "🖼 ${line.content}",
+                        fontFamily = theme.fontFamily,
+                        color = theme.textColor,
+                        fontSize = 11.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(6.dp)
+                    )
+                }
             }
         }
         else -> {

@@ -78,6 +78,8 @@ import ngga.ring.printer.catalog.PrinterProtocol
 import ngga.ring.printer.catalog.SupportedPrinterSpec
 import ngga.ring.printer.model.PrinterConfig
 import ngga.ring.printer.model.PrinterConnection
+import ngga.ring.printer.ui.components.ThermalReceiptPreview
+import ngga.ring.printer.util.preview.PreviewResult
 import ngga.ring.printer_esc_pos.ui.components.ConnectionStatusBadge
 import ngga.ring.printer_esc_pos.ui.components.HexDumpViewer
 import ngga.ring.printer_esc_pos.ui.components.PrintStatusBanner
@@ -103,6 +105,7 @@ fun ProtocolHubScreen(
     val asciiPreview by viewModel.protocolAsciiPreview.collectAsState()
     val hexPreview by viewModel.protocolHexPreview.collectAsState()
     val byteCount by viewModel.protocolByteCount.collectAsState()
+    val protocolPreviewResult by viewModel.protocolPreviewResult.collectAsState()
     val selectedSpec by viewModel.selectedCatalogSpec.collectAsState()
 
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Studio, 1 = Catalog
@@ -200,6 +203,7 @@ fun ProtocolHubScreen(
                     asciiPreview = asciiPreview,
                     hexPreview = hexPreview,
                     byteCount = byteCount,
+                    previewResult = protocolPreviewResult,
                     isPrinting = isPrinting
                 )
             } else {
@@ -382,6 +386,7 @@ private fun ProtocolStudioSection(
     asciiPreview: String,
     hexPreview: String,
     byteCount: Int,
+    previewResult: PreviewResult,
     isPrinting: Boolean
 ) {
     // Editable form state for the 3 dedicated protocol builders
@@ -674,7 +679,8 @@ private fun ProtocolStudioSection(
                     protocol = selectedStudio,
                     asciiPreview = asciiPreview,
                     hexPreview = hexPreview,
-                    byteCount = byteCount
+                    byteCount = byteCount,
+                    previewResult = previewResult
                 )
             }
 
@@ -702,9 +708,10 @@ private fun ProtocolPayloadInspectorCard(
     protocol: PrinterProtocol,
     asciiPreview: String,
     hexPreview: String,
-    byteCount: Int
+    byteCount: Int,
+    previewResult: PreviewResult
 ) {
-    var showHexMode by remember { mutableStateOf(false) }
+    var viewMode by remember { mutableIntStateOf(0) } // 0 = Visual, 1 = Readable, 2 = Hex
 
     OutlinedCard(
         shape = RoundedCornerShape(16.dp),
@@ -730,20 +737,29 @@ private fun ProtocolPayloadInspectorCard(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
-                        selected = !showHexMode,
-                        onClick = { showHexMode = false },
+                        selected = viewMode == 0,
+                        onClick = { viewMode = 0 },
+                        label = { Text("Visual") }
+                    )
+                    FilterChip(
+                        selected = viewMode == 1,
+                        onClick = { viewMode = 1 },
                         label = { Text("Readable") }
                     )
                     FilterChip(
-                        selected = showHexMode,
-                        onClick = { showHexMode = true },
+                        selected = viewMode == 2,
+                        onClick = { viewMode = 2 },
                         label = { Text("Hex") }
                     )
                 }
             }
 
-            if (!showHexMode) {
-                Surface(
+            when (viewMode) {
+                0 -> ThermalReceiptPreview(
+                    previewResult = previewResult,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                1 -> Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = Color(0xFF141916),
                     modifier = Modifier.fillMaxWidth()
@@ -758,8 +774,7 @@ private fun ProtocolPayloadInspectorCard(
                             .padding(14.dp)
                     )
                 }
-            } else {
-                HexDumpViewer(
+                else -> HexDumpViewer(
                     hexString = hexPreview.ifBlank { "00" },
                     totalBytes = byteCount
                 )

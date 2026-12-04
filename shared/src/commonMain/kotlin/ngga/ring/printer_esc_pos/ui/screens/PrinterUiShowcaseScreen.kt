@@ -30,6 +30,7 @@ import ngga.ring.printer.ui.adaptive.AdaptiveBox
 import ngga.ring.printer.ui.components.*
 import ngga.ring.printer.ui.theme.ReceiptPaperTheme
 import ngga.ring.printer.util.ConnectionState
+import ngga.ring.printer_esc_pos.ui.components.PosShowcaseCard
 import ngga.ring.printer_esc_pos.viewmodel.PrinterViewModel
 
 /**
@@ -53,6 +54,7 @@ fun PrinterUiShowcaseScreen(
     val charset by viewModel.charset.collectAsState()
 
     var showScannerSheet by remember { mutableStateOf(false) }
+    var showPrintDialog by remember { mutableStateOf(false) }
     var selectedTheme by remember { mutableStateOf(ReceiptPaperTheme.ClassicThermal) }
     var showZigzagCut by remember { mutableStateOf(true) }
     var currentTab by remember { mutableStateOf(0) } // 0 = Actions & Print, 1 = Settings & Hardware
@@ -159,6 +161,15 @@ fun PrinterUiShowcaseScreen(
                             onPrintCalibration = viewModel::printCalibrationPage,
                             onBeep = viewModel::beep,
                             onOpenDrawer = viewModel::openCashDrawer
+                        )
+
+                        PosShowcaseCard(
+                            isPrinting = isPrinting,
+                            onPreviewMarkdown = viewModel::previewMarkdownDemoReceipt,
+                            onOpenPrintDialog = {
+                                showPrintDialog = true
+                                viewModel.printExpertReceipt()
+                            }
                         )
 
                         ShowcaseSettingsCard(
@@ -299,6 +310,15 @@ fun PrinterUiShowcaseScreen(
                             onBeep = viewModel::beep,
                             onOpenDrawer = viewModel::openCashDrawer
                         )
+
+                        PosShowcaseCard(
+                            isPrinting = isPrinting,
+                            onPreviewMarkdown = viewModel::previewMarkdownDemoReceipt,
+                            onOpenPrintDialog = {
+                                showPrintDialog = true
+                                viewModel.printExpertReceipt()
+                            }
+                        )
                     } else {
                         // Printer Settings & Hardware Tuning
                         ShowcaseSettingsCard(
@@ -326,6 +346,18 @@ fun PrinterUiShowcaseScreen(
                 viewModel.selectPrinter(device.toDiscoveredPrinter())
                 showScannerSheet = false
             }
+        )
+    }
+
+    if (showPrintDialog) {
+        PrintJobDialog(
+            status = printStatus,
+            printerName = config.name.ifBlank { "Printer" },
+            onDismiss = {
+                showPrintDialog = false
+                viewModel.resetPrintStatus()
+            },
+            onRetry = viewModel::printExpertReceipt
         )
     }
 }
