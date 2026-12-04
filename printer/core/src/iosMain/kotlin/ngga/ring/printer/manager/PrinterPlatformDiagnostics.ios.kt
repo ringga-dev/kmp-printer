@@ -18,7 +18,7 @@ actual class PrinterPlatformDiagnostics actual constructor() {
             platformName = "iOS",
             osName = "${UIDevice.currentDevice.systemName} ${UIDevice.currentDevice.systemVersion}",
             capabilities = listOf(
-                capability(PrinterConnectionType.NETWORK, supported = true, native = true, discovery = false),
+                capability(PrinterConnectionType.NETWORK, supported = true, native = true, discovery = true),
                 capability(PrinterConnectionType.BLUETOOTH_LE, supported = true, native = true, discovery = true),
                 capability(PrinterConnectionType.BLUETOOTH, supported = true, native = false, discovery = true),
                 capability(PrinterConnectionType.USB, supported = false, native = false, discovery = false),
