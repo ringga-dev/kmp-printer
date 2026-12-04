@@ -16,7 +16,7 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "KmpPrinter",
-            path: "./printer/build/XCFrameworks/release/KmpPrinter.xcframework"
+            path: "./printer/umbrella/build/XCFrameworks/release/KmpPrinter.xcframework"
         )
     ]
 )

@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.0.0] — major release
+
+Rilis arsitektur modular penuh yang memisahkan mesin transport inti, protokol cetak (**ESC/POS & TSPL**, **CPCL**, **StarPRNT**), komponen **Compose Multiplatform UI**, dan bundel umbrella `kmp_printer` dengan katalog resmi brand/model printer di setiap modul.
+
+### Breaking Changes (vs `v2.4.2`)
+- **All-in-One Umbrella (`io.github.ringga-dev:kmp_printer`):** Modul `:printer` pindah ke `:printer:umbrella` dan kini membundel `:printer:core`, `:printer:esc_pos`, `:printer:cpcl`, `:printer:starprnt`, dan `:printer:ui` (Compose Multiplatform). Proyek *headless* non-UI yang tidak ingin menarik dependensi Compose sebaiknya berpindah ke `io.github.ringga-dev:kmp_printer-esc_pos` (atau `-cpcl` / `-starprnt`).
+- **Top-Level Protocol Extensions:** DSL cetak dan layanan protokol kini berupa *extension functions/properties* di modul protokol masing-masing (tidak lagi hardcoded di class `KmpPrinter`), sehingga pemanggil langsung perlu meng-import ekstensi terkait (`ngga.ring.printer.newCommandBuilder`, `print`, `printLabel`, `printTestPage`, `receiptService`, `ngga.ring.printer.util.preview.from`, `ngga.ring.printer.cpcl.printCpcl`, `ngga.ring.printer.starprnt.printStarPrnt`).
+- **Struktur Proyek & Helper:** `:printer-ui` dipindahkan ke `:printer:ui` (artefak Maven tetap `kmp_printer-ui`), dan helper BLE desktop JVM (`ble-bridge`) dipindahkan keluar ke `tools/ble-bridge/`.
+
+### Added
+- **Standalone `:printer:cpcl` (`io.github.ringga-dev:kmp_printer-cpcl`):**
+  - `CpclCommandBuilder`, `CpclBarcode` (`CODE128`, `EAN13`, `CODE39`, `UPCA`, `CODABAR`, `I2OF5`, `QR`), bitmap `EG` + Floyd-Steinberg grayscale dithering, line/box, alignment, `setMag`/`setBold`, `printCpcl(...)`, serta katalog resmi `CpclSupportedPrinters` (**Zebra**, **Bixolon**, **HPRT**, **TSC**, **Rongta**, **Panda**).
+- **Standalone `:printer:starprnt` (`io.github.ringga-dev:kmp_printer-starprnt`):**
+  - `StarPrntCommandBuilder` (Star Line Mode & Raster Graphics `ESC * r A/B`), `StarPrntBarcode`, styling (`align`, `bold`, `underline`, `invert`, `textSize`), `segmentedLine`, `divider`, `cut`, `openCashDrawer`, `beep`, `barcode`, `qrCode`, `printStarPrnt(...)`, serta katalog `StarPrntSupportedPrinters` (**Star Micronics** `TSP100III`, `TSP100IV`, `TSP650II`, `TSP700II`, `TSP800II`, `mPOP`, `mC-Print2/3`, `SM-S230i`, `SM-L200/300`, `SM-T300i`, `SP700`).
+- **Standalone `:printer:esc_pos` (`io.github.ringga-dev:kmp_printer-esc_pos`):**
+  - Memisahkan seluruh mesin **ESC/POS** (`ESCPosCommandBuilder`, `ReceiptService`, `ReceiptTemplate`, `PosReceiptTemplates`, `NVGraphicsHelper`, `NvLogoCoordinator`, `ESCPosVirtualRenderer`, `ESCPosRenderer` Android/iOS/JVM/Web) dan **TSPL** (`TsplCommandBuilder`, `printLabel`), lengkap dengan katalog `EscPosSupportedPrinters` (**Epson**, **XPrinter**, **Bixolon**, **Rongta**, **Panda**, **Zjiang**, **Sunmi**, **Eppos**) & `TsplSupportedPrinters` (**TSC**, **XPrinter**, **Gprinter**, **HPRT**, **Panda**).
+- **Fondasi `:printer:core` (`io.github.ringga-dev:kmp_printer-core`):**
+  - Menyediakan transport multiplatform (Android, iOS, JVM, JS, WasmJS), `KmpPrinter`, `PrinterSession`, `DefaultPrinterRepository`, `PrinterStatusMonitor`, diagnostik OS/USB/BLE/Serial, `ESCPosImageHelper`, `CharsetEncoder`, `ArabicShaper`, DTO preview (`PreviewResult`, `PreviewBlock`, `VirtualLine`), dan kontrak katalog `PrinterCatalog` / `SupportedPrinterSpec`.
+- **Umbrella Catalog (`KmpPrinterCatalog`) & UI Updates:**
+  - `KmpPrinterCatalog` menggabungkan seluruh katalog protokol (`ESC_POS`, `TSPL`, `CPCL`, `STAR_PRNT`).
+  - `:printer:ui` (`kmp_printer-ui`) mengekspor dependensi `compose.ui`/`foundation`/`material3`/`runtime` via `api(...)` sehingga konsumen `:printer:umbrella` dan `:printer:ui` langsung mendapat akses tipe Compose UI publik.
+  - Sample app (`:shared`) kini menyertakan `ProtocolHubScreen` interaktif (CPCL · StarPRNT · TSPL Studio + browser katalog seluruh brand/model).
+
 ## [2.4.2] — patch release
 
 ### Added

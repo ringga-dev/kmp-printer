@@ -19,10 +19,10 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // UI Components (automatically brings kmp_printer-core via api)
-            implementation("io.github.ringga-dev:kmp_printer-ui:2.4.2")
+            implementation("io.github.ringga-dev:kmp_printer-ui:3.0.0")
 
             // Optional: add protocol modules or use umbrella kmp_printer instead
-            // implementation("io.github.ringga-dev:kmp_printer-esc_pos:2.4.2")
+            // implementation("io.github.ringga-dev:kmp_printer-esc_pos:3.0.0")
         }
     }
 }

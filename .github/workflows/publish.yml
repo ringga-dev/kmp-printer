@@ -365,7 +365,22 @@ jobs:
           body: |
             ## KmpPrinter v${{ needs.setup.outputs.lib_version }}
 
-            Kotlin Multiplatform thermal printing library (ESC/POS, TSPL, CPCL, StarPRNT) and Compose Multiplatform UI components for Android, iOS, JVM/Desktop, and Web.
+            Kotlin Multiplatform modular thermal printing suite (**ESC/POS**, **TSPL**, **CPCL**, **StarPRNT**) and **Compose Multiplatform UI** components for Android, iOS, JVM/Desktop, JS, and WasmJS.
+
+            ### ⚠️ Breaking Changes vs v2.4.2
+            - `io.github.ringga-dev:kmp_printer` is now the **all-in-one umbrella** bundling `:printer:core`, `:printer:esc_pos`, `:printer:cpcl`, `:printer:starprnt`, and `:printer:ui` (Compose Multiplatform). Headless projects without Compose should migrate to `io.github.ringga-dev:kmp_printer-esc_pos` (or `-cpcl` / `-starprnt`).
+            - Protocol builders (`print`, `printLabel`, `printCpcl`, `printStarPrnt`, `newCommandBuilder`, `printTestPage`, `receiptService`, `PreviewResult.from`) are now top-level extension functions — import them explicitly where used.
+            - Legacy `:printer-ui` Gradle path moved to `:printer:ui` (Maven artifact remains `kmp_printer-ui`), and external JVM BLE helper sources moved to `tools/ble-bridge/`.
+
+            ### 🧩 Modules Included in This Release
+            | Maven Artifact (`io.github.ringga-dev:*`) | Description | Transitive Base |
+            |---|---|---|
+            | `kmp_printer` | Umbrella bundle (all protocols + Compose UI + `KmpPrinterCatalog`) | All 5 submodules |
+            | `kmp_printer-core` | Multiplatform transports, `KmpPrinter`, `PrinterSession`, diagnostics, image/charset helpers, `PrinterCatalog` contracts | Standalone |
+            | `kmp_printer-esc_pos` | ESC/POS receipts/templates, NV logos, PDF/virtual renderers, TSPL labels, `EscPosSupportedPrinters` & `TsplSupportedPrinters` | `kmp_printer-core` |
+            | `kmp_printer-cpcl` | CPCL mobile waybills & courier labels (`CpclCommandBuilder`, `printCpcl`), `CpclSupportedPrinters` | `kmp_printer-core` |
+            | `kmp_printer-starprnt` | Star Micronics StarPRNT / Star Line POS (`StarPrntCommandBuilder`, `printStarPrnt`), `StarPrntSupportedPrinters` | `kmp_printer-core` |
+            | `kmp_printer-ui` | Compose Multiplatform discovery sheet, status badges, device cards & thermal receipt preview | `kmp_printer-core` |
 
             ### 📦 Maven Central
 

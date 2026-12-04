@@ -83,13 +83,13 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Option A — All-in-one Umbrella (ESC/POS, TSPL, CPCL, StarPRNT + Compose UI)
-            implementation("io.github.ringga-dev:kmp_printer:2.4.2")
+            implementation("io.github.ringga-dev:kmp_printer:3.0.0")
 
             // Option B — Modular installation (each pulls kmp_printer-core automatically)
-            implementation("io.github.ringga-dev:kmp_printer-esc_pos:2.4.2")   // ESC/POS & TSPL receipt/label
-            implementation("io.github.ringga-dev:kmp_printer-cpcl:2.4.2")      // CPCL mobile label / expedition
-            implementation("io.github.ringga-dev:kmp_printer-starprnt:2.4.2")  // Star Micronics POS
-            implementation("io.github.ringga-dev:kmp_printer-ui:2.4.2")        // Compose Multiplatform UI only
+            implementation("io.github.ringga-dev:kmp_printer-esc_pos:3.0.0")   // ESC/POS & TSPL receipt/label
+            implementation("io.github.ringga-dev:kmp_printer-cpcl:3.0.0")      // CPCL mobile label / expedition
+            implementation("io.github.ringga-dev:kmp_printer-starprnt:3.0.0")  // Star Micronics POS
+            implementation("io.github.ringga-dev:kmp_printer-ui:3.0.0")        // Compose Multiplatform UI only
         }
     }
 }
@@ -103,14 +103,14 @@ kotlin {
 > <dependency>
 >     <groupId>io.github.ringga-dev</groupId>
 >     <artifactId>kmp_printer</artifactId>
->     <version>2.4.2</version>
+>     <version>3.0.0</version>
 > </dependency>
 >
 > <!-- Or install standalone submodules (esc_pos / cpcl / starprnt / ui) -->
 > <dependency>
 >     <groupId>io.github.ringga-dev</groupId>
 >     <artifactId>kmp_printer-esc_pos</artifactId>
->     <version>2.4.2</version>
+>     <version>3.0.0</version>
 > </dependency>
 > ```
 > *Available on Maven Central — no extra repository needed.*
