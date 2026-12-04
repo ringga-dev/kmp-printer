@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ngga.ring.printer.manager.PrinterConnector
@@ -20,6 +19,7 @@ import ngga.ring.printer.model.PrinterConfig
 import ngga.ring.printer.model.PrinterConnectionType
 import ngga.ring.printer.model.PrinterStatus
 import ngga.ring.printer.util.ConnectionState
+import ngga.ring.printer.util.RetryExecutor
 
 class DefaultPrinterRepository(
     private val connectorFactory: PrinterConnectorProvider = PrinterConnectorFactory(),
@@ -50,7 +50,7 @@ class DefaultPrinterRepository(
                     emit(PrintStatus.Connecting)
                     _connectionState.value = ConnectionState.Connecting
 
-                    if (!connectWithRetry(connector, normalizedConfig)) {
+                    if (!RetryExecutor.retryConnect(connector, normalizedConfig, TAG)) {
                         val message = connectionFailureMessage(normalizedConfig)
                         emit(PrintStatus.Error(message, PrinterErrorCode.CONNECTION_FAILED))
                         _connectionState.value = ConnectionState.Error(message)
@@ -61,7 +61,7 @@ class DefaultPrinterRepository(
                 _connectionState.value = ConnectionState.Connected(normalizedConfig.name, normalizedConfig.address)
                 emit(PrintStatus.Sending)
 
-                if (sendWithRetry(connector, normalizedConfig, data)) {
+                if (RetryExecutor.retrySend(connector, normalizedConfig, data, TAG)) {
                     emit(PrintStatus.Success)
                 } else {
                     val message = "Failed to send data to printer after ${normalizedConfig.sendAttempts.coerceAtLeast(1)} attempt(s)"
@@ -80,7 +80,7 @@ class DefaultPrinterRepository(
         val normalizedConfig = config.normalized()
         val connector = connectorFactory.create(normalizedConfig)
         return try {
-            if (connectWithRetry(connector, normalizedConfig)) {
+            if (RetryExecutor.retryConnect(connector, normalizedConfig, TAG)) {
                 connector.disconnect()
                 PrintStatus.Success
             } else {
@@ -95,7 +95,7 @@ class DefaultPrinterRepository(
         val normalizedConfig = config.normalized()
         val connector = connectorFor(normalizedConfig)
         if (!connector.isConnected()) {
-            connectWithRetry(connector, normalizedConfig)
+            RetryExecutor.retryConnect(connector, normalizedConfig, TAG)
         }
         if (!connector.isConnected()) {
             emit(PrinterStatus(isOnline = false))
@@ -133,34 +133,6 @@ class DefaultPrinterRepository(
         }
     }
 
-    private suspend fun connectWithRetry(connector: PrinterConnector, config: PrinterConfig): Boolean {
-        val attempts = config.connectAttempts.coerceAtLeast(1)
-        repeat(attempts) { index ->
-            if (connector.connect(config)) return true
-            if (index < attempts - 1) delay(config.retryDelayMs.coerceAtLeast(0))
-        }
-        return false
-    }
-
-    private suspend fun sendWithRetry(
-        connector: PrinterConnector,
-        config: PrinterConfig,
-        data: ByteArray
-    ): Boolean {
-        val attempts = config.sendAttempts.coerceAtLeast(1)
-        repeat(attempts) { index ->
-            if (connector.sendData(data)) return true
-
-            if (config.reconnectOnSendFailure) {
-                connector.disconnect()
-                if (!connectWithRetry(connector, config)) return false
-            }
-
-            if (index < attempts - 1) delay(config.retryDelayMs.coerceAtLeast(0))
-        }
-        return false
-    }
-
     private fun connectionFailureMessage(config: PrinterConfig): String {
         val target = config.address ?: config.name
         return "Failed to connect to ${config.connectionType} printer ($target) after ${config.connectAttempts.coerceAtLeast(1)} attempt(s)"
@@ -175,5 +147,9 @@ class DefaultPrinterRepository(
         return PrinterConnectionType.normalize(connectionType) == PrinterConnectionType.normalize(other.connectionType) &&
             address == other.address &&
             port == other.port
+    }
+
+    private companion object {
+        const val TAG = "PrinterRepository"
     }
 }

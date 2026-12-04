@@ -23,7 +23,10 @@ import ngga.ring.printer.model.toPrinterDevice
 import ngga.ring.printer.repository.DefaultPrinterRepository
 import ngga.ring.printer.repository.PrinterRepository
 import ngga.ring.printer.session.DefaultPrinterSession
+import ngga.ring.printer.session.InMemoryPrintJobStore
+import ngga.ring.printer.session.PrintJobStore
 import ngga.ring.printer.session.PrinterSession
+import kotlin.jvm.JvmOverloads
 import ngga.ring.printer.usecase.DiscoverPrintersUseCase
 import ngga.ring.printer.usecase.GetPrinterDiagnosticsUseCase
 import ngga.ring.printer.usecase.PrintRawUseCase
@@ -178,18 +181,30 @@ class KmpPrinter(
     suspend fun queryStatus(): PrinterStatus = repository.queryStatus()
 
     /**
-     * Creates an isolated, dedicated [PrinterSession] for this config.
+     * Creates an isolated, dedicated [PrinterSession] for this config,
+     * optionally backed by a persistent [PrintJobStore].
      */
-    fun openSession(config: PrinterConfig): PrinterSession {
+    @JvmOverloads
+    fun openSession(
+        config: PrinterConfig,
+        jobStore: PrintJobStore = InMemoryPrintJobStore()
+    ): PrinterSession {
         val connector = connectorFactory.create(config)
-        return DefaultPrinterSession(config, connector)
+        return DefaultPrinterSession(config, connector, jobStore = jobStore)
     }
 
-    fun openSession(device: PrinterDevice, profile: PrinterProfile = PrinterProfile.MM58): PrinterSession =
-        openSession(device.toPrinterConfig(profile))
+    @JvmOverloads
+    fun openSession(
+        device: PrinterDevice,
+        profile: PrinterProfile = PrinterProfile.MM58,
+        jobStore: PrintJobStore = InMemoryPrintJobStore()
+    ): PrinterSession = openSession(device.toPrinterConfig(profile), jobStore)
 
-    fun openSession(config: PrinterTransportConfig): PrinterSession =
-        openSession(config.toPrinterConfig())
+    @JvmOverloads
+    fun openSession(
+        config: PrinterTransportConfig,
+        jobStore: PrintJobStore = InMemoryPrintJobStore()
+    ): PrinterSession = openSession(config.toPrinterConfig(), jobStore)
 
     /**
      * Manually disconnects the current active connector.

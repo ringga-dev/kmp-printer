@@ -22,15 +22,18 @@ import ngga.ring.printer.model.PrinterStatus
 import ngga.ring.printer.util.ConnectionState
 import ngga.ring.printer.util.PrinterLogger
 import ngga.ring.printer.util.ReconnectPolicy
+import ngga.ring.printer.util.RetryExecutor
+import kotlin.jvm.JvmOverloads
 
 /**
  * Thread-safe default implementation of [PrinterSession] with exponential backoff retry,
- * auto-reconnect monitoring, and offline print queue.
+ * auto-reconnect monitoring, and pluggable [PrintJobStore] offline print queue.
  */
-class DefaultPrinterSession(
+class DefaultPrinterSession @JvmOverloads constructor(
     override val config: PrinterConfig,
     private val connector: PrinterConnector,
-    private val statusMonitor: PrinterStatusMonitor = PrinterStatusMonitor()
+    private val statusMonitor: PrinterStatusMonitor = PrinterStatusMonitor(),
+    private val jobStore: PrintJobStore = InMemoryPrintJobStore()
 ) : PrinterSession {
 
     private val mutex = Mutex()
@@ -42,25 +45,16 @@ class DefaultPrinterSession(
 
     override val sessionExtensions: MutableMap<String, Any> = mutableMapOf()
 
-    // Auto-reconnect state
     private val scope = CoroutineScope(SupervisorJob())
     private var reconnectAttempt = 0
     private var healthCheckJob: kotlinx.coroutines.Job? = null
     private var isAutoReconnectEnabled = false
-
-    // Offline print queue — stores pending print jobs while disconnected
-    private val pendingQueue = mutableListOf<PendingPrintJob>()
-    private val queueMutex = Mutex()
-
-    private data class PendingPrintJob(
-        val data: ByteArray,
-        val onRetry: ((Boolean) -> Unit)?
-    )
+    private var jobSequence = 0L
 
     override suspend fun connect(): Boolean = mutex.withLock {
         if (connector.isConnected()) return true
         _connectionState.value = ConnectionState.Connecting
-        val ok = connectWithBackoff()
+        val ok = RetryExecutor.retryConnect(connector, config, TAG)
         if (ok) {
             reconnectAttempt = 0
             _connectionState.value = ConnectionState.Connected(config.name, config.address)
@@ -73,34 +67,29 @@ class DefaultPrinterSession(
     }
 
     override suspend fun sendData(data: ByteArray): Boolean = mutex.withLock {
-        if (!connector.isConnected() && !connectWithBackoff()) {
+        if (!connector.isConnected() && !RetryExecutor.retryConnect(connector, config, TAG)) {
             return false
         }
-        return sendWithBackoff(data)
+        return RetryExecutor.retrySend(connector, config, data, TAG)
     }
 
     override fun printRaw(data: ByteArray): Flow<PrintStatus> = flow {
-        var shouldQueue = false
-        var queueResult: PrintStatus? = null
+        var queued = false
 
         mutex.withLock {
             try {
                 if (!connector.isConnected()) {
-                    // Queue the job if auto-reconnect is enabled
                     if (config.reconnectOnDrop && isAutoReconnectEnabled) {
-                        PrinterLogger.info("Session", "Printer offline — queueing print job (${data.size} bytes)")
-                        queueMutex.withLock {
-                            pendingQueue.add(PendingPrintJob(data, null))
-                        }
-                        shouldQueue = true
-                        queueResult = PrintStatus.Processing
+                        PrinterLogger.info(TAG, "Printer offline — queueing print job (${data.size} bytes)")
+                        enqueueJob(data)
+                        queued = true
                         return@withLock
                     }
 
                     emit(PrintStatus.Connecting)
                     _connectionState.value = ConnectionState.Connecting
 
-                    if (!connectWithBackoff()) {
+                    if (!RetryExecutor.retryConnect(connector, config, TAG)) {
                         val message = "Failed to connect to ${config.connectionType} printer (${config.address ?: config.name})"
                         _connectionState.value = ConnectionState.Error(message)
                         emit(PrintStatus.Error(message, PrinterErrorCode.CONNECTION_FAILED))
@@ -111,7 +100,7 @@ class DefaultPrinterSession(
                 _connectionState.value = ConnectionState.Connected(config.name, config.address)
                 emit(PrintStatus.Sending)
 
-                if (sendWithBackoff(data)) {
+                if (RetryExecutor.retrySend(connector, config, data, TAG)) {
                     emit(PrintStatus.Success)
                 } else {
                     val message = "Failed to send data after ${config.sendAttempts.coerceAtLeast(1)} attempt(s)"
@@ -125,8 +114,8 @@ class DefaultPrinterSession(
             }
         }
 
-        if (shouldQueue) {
-            emit(queueResult!!)
+        if (queued) {
+            emit(PrintStatus.Processing)
         }
     }
 
@@ -151,12 +140,6 @@ class DefaultPrinterSession(
         _connectionState.value = ConnectionState.Disconnected
     }
 
-    // ── Auto-reconnect ──────────────────────────────────────────────────
-
-    /**
-     * Enable auto-reconnect: monitor connection health and automatically reconnect
-     * when the printer becomes available again.
-     */
     fun startAutoReconnect() {
         if (!config.reconnectOnDrop) return
         isAutoReconnectEnabled = true
@@ -176,26 +159,23 @@ class DefaultPrinterSession(
         healthCheckJob = null
     }
 
-    /**
-     * Number of print jobs waiting in the offline queue.
-     */
-    suspend fun pendingJobCount(): Int = queueMutex.withLock { pendingQueue.size }
+    suspend fun pendingJobCount(): Int = jobStore.count()
 
-    /**
-     * Clear all pending print jobs from the offline queue.
-     */
+    suspend fun pendingJobs(): List<QueuedPrintJob> = jobStore.peekAll()
+
     suspend fun clearPendingQueue() {
-        queueMutex.withLock { pendingQueue.clear() }
+        jobStore.clear()
+    }
+
+    private suspend fun enqueueJob(data: ByteArray) {
+        val seq = ++jobSequence
+        val id = "job_${seq.toString().padStart(8, '0')}_${data.size}"
+        jobStore.enqueue(QueuedPrintJob(id = id, payload = data))
     }
 
     private suspend fun checkHealthAndReconnect() {
         if (!isAutoReconnectEnabled) return
         if (connector.isConnected()) {
-            // Some transports keep a stale isConnected() flag after the remote
-            // endpoint disappears, so ask the connector for a real liveness probe
-            // (which performs I/O) instead of trusting the cached flag.
-            // Serialize with prints and queryStatus() so the probe cannot
-            // interleave status bytes with another operation.
             val alive = mutex.withLock {
                 try {
                     connector.probeConnection()
@@ -204,102 +184,62 @@ class DefaultPrinterSession(
                 }
             }
             if (alive) {
-                reconnectAttempt = 0 // Reset backoff on healthy connection
+                reconnectAttempt = 0
                 return
             }
         }
 
-        // Connection is down — attempt reconnect with exponential backoff
-        PrinterLogger.warn("Session", "Health check failed — attempting reconnect (attempt ${reconnectAttempt + 1})")
+        PrinterLogger.warn(TAG, "Health check failed — attempting reconnect (attempt ${reconnectAttempt + 1})")
         _connectionState.value = ConnectionState.Connecting
 
-        if (connectWithBackoff()) {
-            PrinterLogger.info("Session", "Auto-reconnect succeeded")
-            reconnectAttempt = 0
-            _connectionState.value = ConnectionState.Connected(config.name, config.address)
-            flushPendingQueue()
-        } else {
+        val reconnected = mutex.withLock {
+            if (RetryExecutor.retryConnect(connector, config, TAG)) {
+                reconnectAttempt = 0
+                _connectionState.value = ConnectionState.Connected(config.name, config.address)
+                flushPendingQueue()
+                true
+            } else {
+                false
+            }
+        }
+
+        if (!reconnected) {
             reconnectAttempt++
-            val delay = ReconnectPolicy.calculateDelay(
+            val backoff = ReconnectPolicy.calculateDelay(
                 attempt = reconnectAttempt,
                 baseDelayMs = config.retryDelayMs,
                 multiplier = config.backoffMultiplier,
                 maxDelayMs = config.maxBackoffMs,
                 jitterMs = config.backoffJitterMs
             )
-            PrinterLogger.warn("Session", "Auto-reconnect failed — next attempt in ${delay}ms")
-            _connectionState.value = ConnectionState.Error("Reconnect failed, retrying in ${delay}ms")
-            delay(delay)
+            PrinterLogger.warn(TAG, "Auto-reconnect failed — next attempt in ${backoff}ms")
+            _connectionState.value = ConnectionState.Error("Reconnect failed, retrying in ${backoff}ms")
+            delay(backoff)
         }
     }
 
     private suspend fun flushPendingQueue() {
-        val jobs = queueMutex.withLock {
-            val copy = pendingQueue.toList()
-            pendingQueue.clear()
-            copy
-        }
+        val jobs = jobStore.peekAll()
         if (jobs.isEmpty()) return
 
-        PrinterLogger.info("Session", "Flushing ${jobs.size} queued print job(s)")
-        for ((index, job) in jobs.withIndex()) {
-            val success = sendWithBackoff(job.data)
-            job.onRetry?.invoke(success)
-            if (!success) {
-                // Re-queue remaining jobs
-                queueMutex.withLock {
-                    pendingQueue.addAll(0, jobs.drop(index + 1))
-                }
+        PrinterLogger.info(TAG, "Flushing ${jobs.size} queued print job(s)")
+        for (job in jobs) {
+            val success = RetryExecutor.retrySend(connector, config, job.payload, TAG)
+            if (success) {
+                jobStore.remove(job.id)
+            } else {
+                jobStore.enqueue(job.copy(attemptCount = job.attemptCount + 1))
                 break
             }
         }
     }
 
-    // ── Retry with exponential backoff ────────────────────────────────────
-
-    private suspend fun connectWithBackoff(): Boolean {
-        val attempts = config.connectAttempts.coerceAtLeast(1)
-        repeat(attempts) { index ->
-            if (connector.connect(config)) return true
-            if (index < attempts - 1) {
-                val delay = ReconnectPolicy.calculateDelay(
-                    attempt = index,
-                    baseDelayMs = config.retryDelayMs,
-                    multiplier = config.backoffMultiplier,
-                    maxDelayMs = config.maxBackoffMs,
-                    jitterMs = config.backoffJitterMs
-                )
-                PrinterLogger.debug("Session", "Connect retry ${index + 1}/$attempts — waiting ${delay}ms")
-                delay(delay)
-            }
-        }
-        return false
-    }
-
-    private suspend fun sendWithBackoff(data: ByteArray): Boolean {
-        val attempts = config.sendAttempts.coerceAtLeast(1)
-        repeat(attempts) { index ->
-            if (connector.sendData(data)) return true
-            if (config.reconnectOnSendFailure) {
-                connector.disconnect()
-                if (!connectWithBackoff()) return false
-            }
-            if (index < attempts - 1) {
-                val delay = ReconnectPolicy.calculateDelay(
-                    attempt = index,
-                    baseDelayMs = config.retryDelayMs,
-                    multiplier = config.backoffMultiplier,
-                    maxDelayMs = config.maxBackoffMs,
-                    jitterMs = config.backoffJitterMs
-                )
-                delay(delay)
-            }
-        }
-        return false
-    }
-
     fun dispose() {
         stopAutoReconnect()
         scope.cancel()
+    }
+
+    private companion object {
+        const val TAG = "Session"
     }
 }
