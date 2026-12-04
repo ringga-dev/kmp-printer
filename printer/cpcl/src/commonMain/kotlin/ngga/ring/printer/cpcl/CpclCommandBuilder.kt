@@ -175,6 +175,13 @@ class CpclCommandBuilder(
         return buffer.toByteArray()
     }
 
+    /**
+     * Renders this CPCL command buffer into a [ngga.ring.printer.util.preview.PreviewResult]
+     * for UI preview without physical paper.
+     */
+    fun preview(paperWidthDots: Int = 576, charsPerLine: Int = 36): ngga.ring.printer.util.preview.PreviewResult =
+        CpclVirtualRenderer.preview(build(), paperWidthDots, charsPerLine)
+
     private companion object {
         const val HEX_CHARS = "0123456789ABCDEF"
     }

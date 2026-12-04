@@ -218,4 +218,11 @@ class StarPrntCommandBuilder(
     }
 
     fun build(): ByteArray = buffer.toByteArray()
+
+    /**
+     * Renders this StarPRNT command buffer into a [ngga.ring.printer.util.preview.PreviewResult]
+     * for UI preview without physical paper.
+     */
+    fun preview(): ngga.ring.printer.util.preview.PreviewResult =
+        StarPrntVirtualRenderer.preview(build(), config)
 }

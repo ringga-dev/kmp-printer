@@ -228,6 +228,13 @@ class TsplCommandBuilder(
         return result
     }
 
+    /**
+     * Renders this TSPL label buffer into a [ngga.ring.printer.util.preview.PreviewResult]
+     * for UI preview without physical labels.
+     */
+    fun preview(charsPerLine: Int = 28): ngga.ring.printer.util.preview.PreviewResult =
+        TsplVirtualRenderer.preview(build(), widthMm, charsPerLine)
+
     companion object {
         private fun isNonUtf8(charset: String): Boolean {
             val n = charset.trim().uppercase()
