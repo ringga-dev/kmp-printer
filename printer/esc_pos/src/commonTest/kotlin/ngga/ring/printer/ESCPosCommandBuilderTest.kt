@@ -1,9 +1,13 @@
 package ngga.ring.printer
 
 import ngga.ring.printer.util.escpos.ESCPosCommandBuilder
+import ngga.ring.printer.util.escpos.ESCPosConfig
+import ngga.ring.printer.util.preview.PreviewBlock
 import ngga.ring.printer.model.QRCodeLevel
 import ngga.ring.printer.model.BarcodeType
 import ngga.ring.printer.model.PrintQuality
+import ngga.ring.printer.model.PrinterConfig
+import ngga.ring.printer.model.PrinterConnection
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -67,5 +71,76 @@ class ESCPosCommandBuilderTest {
         val bytes = ESCPosCommandBuilder().printQuality(PrintQuality.Dark).build()
         val expected = byteArrayOf(0x12, 0x23, 0x0F, 0x1B, 0x37, 0x0B, 0x78, 0x28)
         assertTrue(bytes.contentEquals(expected))
+    }
+
+    @Test
+    fun testWithBoldMarksPreviewBlocksBold() {
+        val builder = ESCPosCommandBuilder()
+        builder.withBold {
+            segmentedLine("TOTAL", "Rp 10.000")
+        }
+
+        val keyValue = builder.buildPreview()
+            .filterIsInstance<PreviewBlock.KeyValue>()
+            .single()
+        assertTrue(keyValue.isBold, "Preview block inside withBold must be marked bold")
+    }
+
+    @Test
+    fun testBarcodeAndQrUseConfiguredCharset() {
+        val bytes = ESCPosCommandBuilder(ESCPosConfig(charset = "GBK"))
+            .barcode("中")
+            .qrCodeNative("中", center = false)
+            .build()
+
+        // GBK encodes '中' as D6 D0; UTF-8 would be E4 B8 AD.
+        val gbk = byteArrayOf(0xD6.toByte(), 0xD0.toByte())
+        val utf8 = byteArrayOf(0xE4.toByte(), 0xB8.toByte(), 0xAD.toByte())
+
+        assertTrue(countOccurrences(bytes, gbk) >= 2, "Barcode and QR payload must use the configured GBK charset")
+        assertTrue(countOccurrences(bytes, utf8) == 0, "No payload should leak UTF-8 when GBK is configured")
+    }
+
+    @Test
+    fun testFromPrinterConfigThreadsCharsetNameAndAppliesCodePage() {
+        val config = PrinterConfig(
+            name = "Test",
+            connectionType = PrinterConnection.VIRTUAL.value,
+            charsetName = "GBK",
+            escPosCodePage = 0x16
+        )
+        val bytes = ESCPosCommandBuilder.fromPrinterConfig(config)
+            .initialize()
+            .barcode("中")
+            .build()
+
+        // Byte-level charset comes from PrinterConfig.charsetName (GBK -> D6 D0).
+        assertTrue(countOccurrences(bytes, byteArrayOf(0xD6.toByte(), 0xD0.toByte())) >= 1)
+        assertTrue(countOccurrences(bytes, byteArrayOf(0xE4.toByte(), 0xB8.toByte(), 0xAD.toByte())) == 0)
+        // Hardware code page from PrinterConfig.escPosCodePage applied via ESC t n.
+        assertTrue(countOccurrences(bytes, byteArrayOf(0x1B, 0x74, 0x16)) >= 1, "ESC t 0x16 should be emitted")
+    }
+
+    @Test
+    fun testDefaultEscPosCodePageZeroEmitsNoCodePageCommand() {
+        val config = PrinterConfig(name = "Test", connectionType = PrinterConnection.VIRTUAL.value)
+        val bytes = ESCPosCommandBuilder.fromPrinterConfig(config).initialize().build()
+        assertTrue(countOccurrences(bytes, byteArrayOf(0x1B, 0x74)) == 0, "No ESC t when escPosCodePage == 0")
+    }
+
+    private fun countOccurrences(source: ByteArray, target: ByteArray): Int {
+        if (target.isEmpty() || source.size < target.size) return 0
+        var count = 0
+        for (start in 0..source.size - target.size) {
+            var matches = true
+            for (offset in target.indices) {
+                if (source[start + offset] != target[offset]) {
+                    matches = false
+                    break
+                }
+            }
+            if (matches) count++
+        }
+        return count
     }
 }

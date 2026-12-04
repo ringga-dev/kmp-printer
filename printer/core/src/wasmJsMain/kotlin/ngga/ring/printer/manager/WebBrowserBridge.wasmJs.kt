@@ -284,13 +284,14 @@ private class WasmWebBleSession(
 private fun jsDecodeBytesToGrayscale(
     data: JsUint8Array,
     maxWidth: Int,
+    mimeType: String,
     onSuccess: (JsUint8Array, Int, Int) -> Unit,
     onFailure: () -> Unit
 ) {
     js(
         """
         try {
-            const blob = new Blob([data]);
+            const blob = new Blob([data], { type: mimeType });
             const objectUrl = URL.createObjectURL(blob);
             const img = document.createElement('img');
             img.onload = () => {
@@ -355,6 +356,7 @@ internal actual suspend fun webDecodeImageBytesToGrayscale(
     jsDecodeBytesToGrayscale(
         data = data.toJsUint8Array(),
         maxWidth = maxWidth,
+        mimeType = if (isSvgPayload(data)) "image/svg+xml" else "",
         onSuccess = { grayJs, w, h ->
             val gray = IntArray(w * h) { idx -> jsGetUint8(grayJs, idx) }
             cont.resume(WebGrayscaleRaster(gray, w, h))

@@ -76,6 +76,12 @@ kotlin {
 
         jvmMain.dependencies {
             implementation("org.apache.pdfbox:pdfbox:3.0.1")
+            implementation("com.github.weisj:jsvg:2.2.0")
+        }
+
+        // SVG rasterization on Android is provided by AndroidSVG.
+        androidMain.dependencies {
+            implementation("com.caverock:androidsvg-aar:1.4")
         }
 
         commonTest.dependencies {

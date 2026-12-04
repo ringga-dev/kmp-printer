@@ -15,6 +15,11 @@ interface ESCPosRenderer {
     
     /**
      * Renders an SVG string into bitonal bytes.
+     *
+     * Supported on JVM (JSVG), Android (AndroidSVG), and Web (JS/WasmJS via
+     * offscreen canvas). Returns `null` when the SVG cannot be parsed/rendered
+     * or the platform has no SVG rasterizer (notably iOS, which has no
+     * first-party SVG rendering and no bundled third-party SVG engine).
      */
     suspend fun renderSvg(svgString: String, targetWidth: Int): BooleanArray?
 

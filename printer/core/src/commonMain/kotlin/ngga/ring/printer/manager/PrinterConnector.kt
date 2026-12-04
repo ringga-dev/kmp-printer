@@ -18,4 +18,14 @@ interface PrinterConnector {
 
     suspend fun disconnect()
     fun isConnected(): Boolean
+
+    /**
+     * Verifies that the connection is still usable.
+     *
+     * The default implementation only reflects [isConnected]. Transports that can
+     * detect a silently dropped link should override this with a real probe.
+     *
+     * @return `true` when the connection is believed to be alive.
+     */
+    suspend fun probeConnection(): Boolean = isConnected()
 }

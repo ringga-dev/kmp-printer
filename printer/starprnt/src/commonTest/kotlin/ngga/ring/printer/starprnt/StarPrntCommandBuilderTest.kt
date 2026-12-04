@@ -14,6 +14,7 @@ import ngga.ring.printer.model.PrintStatus
 import ngga.ring.printer.model.PrinterConfig
 import ngga.ring.printer.model.PrinterConnection
 import ngga.ring.printer.repository.DefaultPrinterRepository
+import ngga.ring.printer.util.escpos.ESCPosConfig
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -158,6 +159,30 @@ class StarPrntCommandBuilderTest {
         }.toList()
         assertEquals(PrintStatus.Success, statuses.last())
         assertTrue(containsSubsequence(sent.last(), "CATALOG-STAR".encodeToByteArray()))
+    }
+
+    @Test
+    fun barcodeAndQrUseConfiguredCharset() {
+        val bytes = StarPrntCommandBuilder(ESCPosConfig(charset = "GBK"))
+            .barcode("中", center = false)
+            .qrCode("中", center = false)
+            .build()
+
+        // GBK encodes '中' as D6 D0; UTF-8 would be E4 B8 AD.
+        val gbk = byteArrayOf(0xD6.toByte(), 0xD0.toByte())
+        val utf8 = byteArrayOf(0xE4.toByte(), 0xB8.toByte(), 0xAD.toByte())
+
+        assertTrue(countOccurrences(bytes, gbk) >= 2, "Barcode and QR payload must use the configured GBK charset")
+        assertEquals(0, countOccurrences(bytes, utf8), "No payload should leak UTF-8 when GBK is configured")
+    }
+
+    private fun countOccurrences(source: ByteArray, target: ByteArray): Int {
+        if (target.isEmpty() || source.size < target.size) return 0
+        var count = 0
+        for (i in 0..(source.size - target.size)) {
+            if ((target.indices).all { j -> source[i + j] == target[j] }) count++
+        }
+        return count
     }
 
     private fun containsSubsequence(haystack: ByteArray, needle: ByteArray): Boolean {

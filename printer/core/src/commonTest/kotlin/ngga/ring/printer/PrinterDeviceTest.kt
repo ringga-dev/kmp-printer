@@ -136,6 +136,14 @@ class PrinterDeviceTest {
         val backToDiscovered = device.toDiscoveredPrinter()
         assertEquals(discovered.name, backToDiscovered.name)
         assertEquals(discovered.connectionType, backToDiscovered.connectionType)
-        assertEquals("192.168.0.200:9100", backToDiscovered.address)
+        assertEquals("192.168.0.200", backToDiscovered.address)
+        assertEquals(9100, backToDiscovered.port)
+
+        // Round-tripping must not duplicate the port into the host.
+        val roundTripped = backToDiscovered.toPrinterDevice()
+        assertTrue(roundTripped is PrinterDevice.Network)
+        assertEquals("192.168.0.200", roundTripped.host)
+        assertEquals(9100, roundTripped.port)
+        assertEquals("192.168.0.200:9100", roundTripped.address)
     }
 }

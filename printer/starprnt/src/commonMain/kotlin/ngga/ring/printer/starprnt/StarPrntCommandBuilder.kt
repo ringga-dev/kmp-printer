@@ -136,7 +136,7 @@ class StarPrntCommandBuilder(
             moduleWidth.coerceIn(1, 9),
             heightDots.coerceIn(1, 255)
         )
-        writeBytes(data.encodeToByteArray())
+        writeBytes(encodeString(data, config.charset))
         writeRaw(0x1E) // RS terminator
         if (center) alignLeft()
         return this
@@ -152,7 +152,7 @@ class StarPrntCommandBuilder(
         center: Boolean = true
     ): StarPrntCommandBuilder {
         if (center) alignCenter()
-        val bytes = data.encodeToByteArray()
+        val bytes = encodeString(data, config.charset)
         val nL = bytes.size % 256
         val nH = bytes.size / 256
 

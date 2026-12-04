@@ -62,10 +62,12 @@ class ESCPosCommandBuilder(
                     charsPerLine = effectiveChars,
                     paperWidthDots = (actualTextWidth.toInt()),
                     leftMargin = config.leftMargin + centeringPadding,
-                    lineSpacing = config.lineSpacing
+                    lineSpacing = config.lineSpacing,
+                    charset = config.charsetName
                 )
             ).apply {
                 this.hardwareTotalDots = dots
+                this.codePage = config.escPosCodePage
             }
         }
     }
@@ -74,6 +76,7 @@ class ESCPosCommandBuilder(
     private val previewBlocks = mutableListOf<PreviewBlock>()
     private val nvLogoCache = mutableMapOf<Int, NvCachedLogo>()
     private var hardwareTotalDots = 0
+    private var codePage: Byte = 0x00
     private var currentWidthMultiplier = 1
     private var currentHeightMultiplier = 1
     private var isBold = false
@@ -209,6 +212,7 @@ class ESCPosCommandBuilder(
     fun setPrintCodePage(codePage: Byte): ESCPosCommandBuilder {
         previewBlocks.add(PreviewBlock.SystemCommand("CODE PAGE", "0x${codePage.toUByte().toString(16).padStart(2, '0')}"))
         writeRaw(0x1B, 0x74, codePage.toInt())
+        this.codePage = codePage
         return this
     }
 
@@ -341,9 +345,9 @@ class ESCPosCommandBuilder(
         enabled: Boolean = true,
         block: ESCPosCommandBuilder.() -> Unit
     ): ESCPosCommandBuilder {
-        if (enabled) boldOn()
+        if (enabled) bold(true)
         this.block()
-        if (enabled) boldOff()
+        if (enabled) bold(false)
         return this
     }
 
@@ -605,7 +609,7 @@ class ESCPosCommandBuilder(
         writeRaw(0x1D, 0x77, width.coerceIn(2, 6))
         
         // Print barcode (System B: 1D 6B m n d1...dn)
-        val bytes = data.encodeToByteArray()
+        val bytes = encodeString(data, config.charset)
         writeRaw(0x1D, 0x6B, type.value, bytes.size)
         writeBytes(bytes)
         
@@ -628,7 +632,7 @@ class ESCPosCommandBuilder(
         if (center) alignCenter()
         previewBlocks.add(PreviewBlock.Barcode(data, currentAlignment))
 
-        val bytes = data.encodeToByteArray()
+        val bytes = encodeString(data, config.charset)
         val pL = (bytes.size + 3) % 256
         val pH = (bytes.size + 3) / 256
 
@@ -659,7 +663,7 @@ class ESCPosCommandBuilder(
         if (center) alignCenter()
         previewBlocks.add(PreviewBlock.Barcode(data, currentAlignment))
 
-        val bytes = data.encodeToByteArray()
+        val bytes = encodeString(data, config.charset)
         val pL = (bytes.size + 3) % 256
         val pH = (bytes.size + 3) / 256
 
@@ -683,7 +687,7 @@ class ESCPosCommandBuilder(
         if (center) alignCenter()
         previewBlocks.add(PreviewBlock.Barcode(data, currentAlignment))
         
-        val bytes = data.encodeToByteArray()
+        val bytes = encodeString(data, config.charset)
         // GS k 11 pL pH ...
         writeRaw(0x1D, 0x6B, 11, bytes.size % 256, bytes.size / 256)
         writeBytes(bytes)
@@ -709,7 +713,7 @@ class ESCPosCommandBuilder(
         if (center) alignCenter()
         previewBlocks.add(PreviewBlock.QRCode(data, currentAlignment))
 
-        val bytes = data.encodeToByteArray()
+        val bytes = encodeString(data, config.charset)
         val numBytes = bytes.size + 3
         val pL = numBytes % 256
         val pH = numBytes / 256
@@ -836,6 +840,9 @@ class ESCPosCommandBuilder(
         setLeftMargin(config.leftMargin)
         setPrintableAreaWidth(config.paperWidthDots) // Align hardware to paper size
         if (config.lineSpacing > 0) setLineSpacing(config.lineSpacing)
+        // Apply the configured hardware code page after reset so it matches the
+        // charset used to encode payloads (byte-level `config.charset`).
+        if (codePage != 0x00.toByte()) setPrintCodePage(codePage)
         return this
     }
 

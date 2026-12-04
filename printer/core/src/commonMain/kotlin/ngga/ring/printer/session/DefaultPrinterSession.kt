@@ -192,16 +192,20 @@ class DefaultPrinterSession(
         if (!isAutoReconnectEnabled) return
         if (connector.isConnected()) {
             // Some transports keep a stale isConnected() flag after the remote
-            // endpoint disappears. A zero-length write is the safest cross-transport
-            // liveness probe; if it throws, the connection is gone.
-            try {
-                val alive = connector.sendData(ByteArray(0))
-                if (alive) {
-                    reconnectAttempt = 0 // Reset backoff on healthy connection
-                    return
+            // endpoint disappears, so ask the connector for a real liveness probe
+            // (which performs I/O) instead of trusting the cached flag.
+            // Serialize with prints and queryStatus() so the probe cannot
+            // interleave status bytes with another operation.
+            val alive = mutex.withLock {
+                try {
+                    connector.probeConnection()
+                } catch (_: Exception) {
+                    false
                 }
-            } catch (_: Exception) {
-                // Probe failed — treat as disconnected
+            }
+            if (alive) {
+                reconnectAttempt = 0 // Reset backoff on healthy connection
+                return
             }
         }
 

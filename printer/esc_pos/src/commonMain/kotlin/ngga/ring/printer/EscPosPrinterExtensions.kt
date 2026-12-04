@@ -77,7 +77,7 @@ fun KmpPrinter.printTestPage(
     profile: PrinterProfile = PrinterProfile.MM58
 ): Flow<PrintStatus> = printTestPage(device.toPrinterConfig(profile))
 
-suspend fun KmpPrinter.print(
+fun KmpPrinter.print(
     config: PrinterConfig,
     block: ESCPosCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = flow {
@@ -91,12 +91,12 @@ suspend fun KmpPrinter.print(
     }
 }
 
-suspend fun KmpPrinter.print(
+fun KmpPrinter.print(
     config: PrinterTransportConfig,
     block: ESCPosCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = print(config.toPrinterConfig(), block)
 
-suspend fun KmpPrinter.print(
+fun KmpPrinter.print(
     device: PrinterDevice,
     profile: PrinterProfile = PrinterProfile.MM58,
     block: ESCPosCommandBuilder.() -> Unit
@@ -197,7 +197,7 @@ suspend fun KmpPrinter.clearNvLogoCache(config: PrinterConfig? = null) {
 
 // ── PrinterSession ESC/POS Extensions ────────────────────────────────────
 
-suspend fun PrinterSession.print(block: ESCPosCommandBuilder.() -> Unit): Flow<PrintStatus> = flow {
+fun PrinterSession.print(block: ESCPosCommandBuilder.() -> Unit): Flow<PrintStatus> = flow {
     emit(PrintStatus.Processing)
     val builder = ESCPosCommandBuilder.fromPrinterConfig(config)
         .attachNvLogoCache(nvCoordinator().snapshotFor(config))

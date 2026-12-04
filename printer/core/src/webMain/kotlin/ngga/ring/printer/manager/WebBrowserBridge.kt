@@ -24,6 +24,22 @@ internal data class WebGrayscaleRaster(
     val height: Int
 )
 
+/**
+ * Returns `true` when the byte payload looks like an SVG document. Used to pick
+ * the correct MIME type (`image/svg+xml`) for browser image decoding; SVG blobs
+ * without an explicit type frequently fail to rasterize in `<img>`.
+ */
+internal fun isSvgPayload(data: ByteArray): Boolean {
+    val limit = minOf(data.size, 512)
+    if (limit <= 0) return false
+    val head = StringBuilder(limit)
+    for (i in 0 until limit) {
+        val b = data[i].toInt() and 0xFF
+        head.append(b.toChar())
+    }
+    return head.contains("<svg", ignoreCase = true)
+}
+
 internal expect val webPlatformName: String
 
 internal expect suspend fun webUsbRequestAndOpen(): WebUsbSession?

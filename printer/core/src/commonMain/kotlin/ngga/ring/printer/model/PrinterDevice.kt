@@ -25,13 +25,21 @@ sealed interface PrinterDevice {
 
     /**
      * Converts this device to a generic [DiscoveredPrinter] DTO.
+     *
+     * Network devices expose `host:port` as [address], but [DiscoveredPrinter]
+     * keeps the host and port in separate fields. Passing the combined value
+     * here would round-trip to `host:port:port` through
+     * [fromDiscoveredPrinter].
      */
-    fun toDiscoveredPrinter(): DiscoveredPrinter = DiscoveredPrinter(
-        name = name,
-        connectionType = connectionType.value,
-        address = address,
-        port = if (this is Network) port else 9100
-    )
+    fun toDiscoveredPrinter(): DiscoveredPrinter {
+        val discoveryAddress = if (this is Network) host else address
+        return DiscoveredPrinter(
+            name = name,
+            connectionType = connectionType.value,
+            address = discoveryAddress,
+            port = if (this is Network) port else 9100
+        )
+    }
 
     /**
      * Bluetooth Classic printer device (SPP/RFCOMM).

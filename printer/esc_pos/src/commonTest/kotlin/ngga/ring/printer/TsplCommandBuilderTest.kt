@@ -101,6 +101,61 @@ class TsplCommandBuilderTest {
     }
 
     @Test
+    fun testEmbeddedQuotesAndBackslashesAreEscaped() {
+        val bytes = TsplCommandBuilder(widthMm = 40.0, heightMm = 30.0)
+            .text(10, 10, "He said \"hi\" \\ bye")
+            .barcode(10, 40, "A\"B\\C")
+            .qrcode(200, 40, "https://example.com/?q=\"x\"")
+            .build()
+
+        val text = bytes.decodeToString()
+        assertTrue(text.contains("\"He said \\\"hi\\\" \\\\ bye\""))
+        assertTrue(text.contains("\"A\\\"B\\\\C\""))
+        assertTrue(text.contains("\"https://example.com/?q=\\\"x\\\"\""))
+    }
+
+    @Test
+    fun testTextUsesConfiguredCharset() {
+        val bytes = TsplCommandBuilder(widthMm = 40.0, heightMm = 30.0, charset = "GBK")
+            .text(10, 10, "中")
+            .build()
+
+        // GBK encodes '中' as D6 D0; UTF-8 would be E4 B8 AD.
+        assertTrue(containsSequence(bytes, byteArrayOf(0xD6.toByte(), 0xD0.toByte())))
+        assertFalse(containsSequence(bytes, byteArrayOf(0xE4.toByte(), 0xB8.toByte(), 0xAD.toByte())))
+    }
+
+    @Test
+    fun testCodepageCommandEmittedForNonUtf8() {
+        // The CODEPAGE command appears before any payload and names the hardware page.
+        val bytes = TsplCommandBuilder(widthMm = 40.0, heightMm = 30.0, charset = "GBK").text(10, 10, "x").build()
+        assertTrue(bytes.decodeToString().contains("CODEPAGE GBK"))
+    }
+
+    @Test
+    fun testNoCodepageCommandForUtf8() {
+        val bytes = TsplCommandBuilder(widthMm = 40.0, heightMm = 30.0).text(10, 10, "x").build()
+        assertFalse(bytes.decodeToString().contains("CODEPAGE"))
+    }
+
+    @Test
+    fun testExplicitCodepageOverride() {
+        val bytes = TsplCommandBuilder(widthMm = 40.0, heightMm = 30.0)
+            .codepage("1252")
+            .text(10, 10, "x")
+            .build()
+        assertTrue(bytes.decodeToString().contains("CODEPAGE 1252"))
+    }
+
+    private fun containsSequence(source: ByteArray, target: ByteArray): Boolean {
+        if (target.isEmpty()) return true
+        for (i in 0..(source.size - target.size)) {
+            if (target.indices.all { j -> source[i + j] == target[j] }) return true
+        }
+        return false
+    }
+
+    @Test
     fun kmpPrinterAndSessionPrintLabelEndToEndWithCatalog() = runTest {
         val sent = mutableListOf<ByteArray>()
         val connector = object : PrinterConnector {

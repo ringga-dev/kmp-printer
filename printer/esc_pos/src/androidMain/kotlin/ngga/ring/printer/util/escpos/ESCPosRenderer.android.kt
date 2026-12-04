@@ -8,6 +8,7 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import com.caverock.androidsvg.SVG
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -66,10 +67,58 @@ class AndroidESCPosRenderer : ESCPosRenderer {
         }
     }
 
-    override suspend fun renderSvg(svgString: String, targetWidth: Int): BooleanArray? {
-        // SVG rendering on Android usually requires a library like AndroidSVG.
-        // For now, we stub it as it's less common than PDF in POS.
-        return null
+    /**
+     * Renders an SVG string into bitonal ESC/POS raster data using AndroidSVG.
+     *
+     * The SVG is scaled to [targetWidth] dots, rendered on a white background,
+     * converted to grayscale and dithered with Floyd–Steinberg. Returns `null`
+     * when the SVG cannot be parsed or rendered.
+     */
+    override suspend fun renderSvg(svgString: String, targetWidth: Int): BooleanArray? = withContext(Dispatchers.Default) {
+        try {
+            if (svgString.isBlank()) return@withContext null
+            val width = targetWidth.coerceAtLeast(1)
+
+            val svg = SVG.getFromString(svgString)
+            val srcWidth = svg.documentWidth
+            val srcHeight = svg.documentHeight
+            val height = if (srcWidth > 0f && srcHeight > 0f) {
+                (width * (srcHeight / srcWidth)).toInt().coerceAtLeast(1)
+            } else {
+                width
+            }
+
+            svg.setDocumentWidth(width.toFloat())
+            svg.setDocumentHeight(height.toFloat())
+
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(Color.WHITE)
+            svg.renderToCanvas(canvas)
+
+            val pixels = IntArray(width * height)
+            bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+            bitmap.recycle()
+
+            val total = width * height
+            val gray = IntArray(total)
+            for (i in 0 until total) {
+                val p = pixels[i]
+                val a = (p shr 24) and 0xFF
+                if (a == 0) {
+                    gray[i] = 255
+                } else {
+                    val r = (p shr 16) and 0xFF
+                    val g = (p shr 8) and 0xFF
+                    val b = p and 0xFF
+                    gray[i] = (0.299 * r + 0.587 * g + 0.114 * b).toInt()
+                }
+            }
+
+            ESCPosImageHelper.applyFloydSteinberg(gray, width, height)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     override fun pdfPageCount(data: ByteArray): Int {

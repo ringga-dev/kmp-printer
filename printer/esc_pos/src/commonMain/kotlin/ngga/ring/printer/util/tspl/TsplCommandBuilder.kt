@@ -1,12 +1,15 @@
 package ngga.ring.printer.util.tspl
 
+import ngga.ring.printer.util.platform.encodeString
+
 /**
  * Pure Kotlin TSPL (TSC Printer Language) Command Builder for Label Printers.
  * Used for printing adhesive stickers, price tags, shipping labels, barcodes, and QR codes.
  */
 class TsplCommandBuilder(
     val widthMm: Double = 40.0,
-    val heightMm: Double = 30.0
+    val heightMm: Double = 30.0,
+    val charset: String = "UTF-8"
 ) {
     private val parts = mutableListOf<ByteArray>()
     private var hasPrint = false
@@ -15,10 +18,30 @@ class TsplCommandBuilder(
         size(widthMm, heightMm)
         gap(2.0, 0.0)
         cls()
+        // Keep the printer's hardware code page in sync with the charset used to
+        // encode payload bytes. UTF-8 has no universally-supported TSPL
+        // CODEPAGE, so it is left at the printer default; callers can override
+        // with [codepage]. Best-effort mapping; exact code page numbers are
+        // printer-specific.
+        if (isNonUtf8(charset)) codepage(mapTsplCodepage(charset))
     }
 
     private fun appendCommand(cmd: String) {
-        parts.add("$cmd\r\n".encodeToByteArray())
+        parts.add(encodeString("$cmd\r\n", charset))
+    }
+
+    /**
+     * Escapes backslashes and double quotes so user-provided values can be safely
+     * embedded inside a quoted TSPL command argument.
+     */
+    private fun escapeString(value: String): String = buildString(value.length) {
+        for (ch in value) {
+            when (ch) {
+                '\\' -> append("\\\\")
+                '"' -> append("\\\"")
+                else -> append(ch)
+            }
+        }
     }
 
     /**
@@ -46,6 +69,16 @@ class TsplCommandBuilder(
     }
 
     /**
+     * Sets the printer hardware code page (`CODEPAGE`). Required for non-ASCII
+     * text on many TSPL printers in addition to matching byte encoding.
+     * Exact code page names/numbers are printer-specific.
+     */
+    fun codepage(codepage: String): TsplCommandBuilder {
+        appendCommand("CODEPAGE ${codepage.trim()}")
+        return this
+    }
+
+    /**
      * Clears the label image buffer.
      */
     fun cls(): TsplCommandBuilder {
@@ -66,7 +99,7 @@ class TsplCommandBuilder(
         xMultiplication: Int = 1,
         yMultiplication: Int = 1
     ): TsplCommandBuilder {
-        appendCommand("TEXT $x,$y,\"$font\",$rotation,$xMultiplication,$yMultiplication,\"$content\"")
+        appendCommand("TEXT $x,$y,\"${escapeString(font)}\",$rotation,$xMultiplication,$yMultiplication,\"${escapeString(content)}\"")
         return this
     }
 
@@ -85,7 +118,7 @@ class TsplCommandBuilder(
         narrow: Int = 2,
         wide: Int = 4
     ): TsplCommandBuilder {
-        appendCommand("BARCODE $x,$y,\"$type\",$height,$readable,$rotation,$narrow,$wide,\"$data\"")
+        appendCommand("BARCODE $x,$y,\"${escapeString(type)}\",$height,$readable,$rotation,$narrow,$wide,\"${escapeString(data)}\"")
         return this
     }
 
@@ -103,7 +136,7 @@ class TsplCommandBuilder(
         mode: String = "A",
         rotation: Int = 0
     ): TsplCommandBuilder {
-        appendCommand("QRCODE $x,$y,$eccLevel,$cellWidth,$mode,$rotation,\"$data\"")
+        appendCommand("QRCODE $x,$y,$eccLevel,$cellWidth,$mode,$rotation,\"${escapeString(data)}\"")
         return this
     }
 
@@ -150,9 +183,9 @@ class TsplCommandBuilder(
         mode: Int = 0,
         data: ByteArray
     ): TsplCommandBuilder {
-        parts.add("BITMAP $x,$y,$widthBytes,$heightDots,$mode,".encodeToByteArray())
+        parts.add(encodeString("BITMAP $x,$y,$widthBytes,$heightDots,$mode,", charset))
         parts.add(data)
-        parts.add("\r\n".encodeToByteArray())
+        parts.add(encodeString("\r\n", charset))
         return this
     }
 
@@ -196,12 +229,27 @@ class TsplCommandBuilder(
     }
 
     companion object {
+        private fun isNonUtf8(charset: String): Boolean {
+            val n = charset.trim().uppercase()
+            return n.isNotEmpty() && n != "UTF-8" && n != "UTF8"
+        }
+
+        private fun mapTsplCodepage(charset: String): String = when (charset.trim().uppercase()) {
+            "GBK", "GB2312", "GB18030", "CP936" -> "GBK"
+            "BIG5", "BIG5-HKSCS", "CP950" -> "BIG5"
+            "CP437", "437" -> "437"
+            "WINDOWS-1252", "WINDOWS_1252", "CP1252", "1252" -> "1252"
+            "ISO-8859-1", "LATIN1", "ISO_8859_1" -> "1252"
+            else -> charset.trim()
+        }
+
         fun label(
             widthMm: Double = 40.0,
             heightMm: Double = 30.0,
+            charset: String = "UTF-8",
             block: TsplCommandBuilder.() -> Unit
         ): TsplCommandBuilder {
-            val builder = TsplCommandBuilder(widthMm, heightMm)
+            val builder = TsplCommandBuilder(widthMm, heightMm, charset)
             builder.block()
             return builder
         }

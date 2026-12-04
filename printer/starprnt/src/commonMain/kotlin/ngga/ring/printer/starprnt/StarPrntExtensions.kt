@@ -14,7 +14,7 @@ import ngga.ring.printer.util.escpos.ESCPosConfig
 /**
  * Builds and prints a Star Micronics receipt using [StarPrntCommandBuilder].
  */
-suspend fun KmpPrinter.printStarPrnt(
+fun KmpPrinter.printStarPrnt(
     config: PrinterConfig,
     block: StarPrntCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = flow {
@@ -32,18 +32,18 @@ suspend fun KmpPrinter.printStarPrnt(
     }
 }
 
-suspend fun KmpPrinter.printStarPrnt(
+fun KmpPrinter.printStarPrnt(
     device: PrinterDevice,
     profile: PrinterProfile = PrinterProfile.MM80,
     block: StarPrntCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = printStarPrnt(device.toPrinterConfig(profile), block)
 
-suspend fun KmpPrinter.printStarPrnt(
+fun KmpPrinter.printStarPrnt(
     config: PrinterTransportConfig,
     block: StarPrntCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = printStarPrnt(config.toPrinterConfig(), block)
 
-suspend fun PrinterSession.printStarPrnt(
+fun PrinterSession.printStarPrnt(
     block: StarPrntCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = flow {
     emit(PrintStatus.Processing)

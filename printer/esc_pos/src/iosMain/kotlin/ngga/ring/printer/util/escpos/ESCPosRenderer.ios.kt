@@ -93,6 +93,15 @@ class IosESCPosRenderer : ESCPosRenderer {
         return result
     }
 
+    /**
+     * Renders an SVG string into bitonal ESC/POS raster data.
+     *
+     * **Unsupported on iOS**: Apple exposes no first-party SVG rasterizer and
+     * no third-party SVG engine is bundled, so this always returns `null`.
+     * Convert the SVG to a PNG/JPEG first (e.g. with a web view or an external
+     * tool) and print it with `decodeImageBytes`, or add an iOS-compatible SVG
+     * library. PDF rendering on iOS is unaffected.
+     */
     override suspend fun renderSvg(svgString: String, targetWidth: Int): BooleanArray? = null
 
     @OptIn(ExperimentalForeignApi::class)

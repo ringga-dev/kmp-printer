@@ -13,7 +13,7 @@ import ngga.ring.printer.session.PrinterSession
 /**
  * Builds and prints a CPCL label/waybill using [CpclCommandBuilder].
  */
-suspend fun KmpPrinter.printCpcl(
+fun KmpPrinter.printCpcl(
     config: PrinterConfig,
     heightDots: Int = 600,
     copies: Int = 1,
@@ -34,7 +34,7 @@ suspend fun KmpPrinter.printCpcl(
     }
 }
 
-suspend fun KmpPrinter.printCpcl(
+fun KmpPrinter.printCpcl(
     device: PrinterDevice,
     heightDots: Int = 600,
     copies: Int = 1,
@@ -43,7 +43,7 @@ suspend fun KmpPrinter.printCpcl(
     block: CpclCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = printCpcl(device.toPrinterConfig(profile), heightDots, copies, dpi, block)
 
-suspend fun KmpPrinter.printCpcl(
+fun KmpPrinter.printCpcl(
     config: PrinterTransportConfig,
     heightDots: Int = 600,
     copies: Int = 1,
@@ -51,7 +51,7 @@ suspend fun KmpPrinter.printCpcl(
     block: CpclCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = printCpcl(config.toPrinterConfig(), heightDots, copies, dpi, block)
 
-suspend fun PrinterSession.printCpcl(
+fun PrinterSession.printCpcl(
     heightDots: Int = 600,
     copies: Int = 1,
     dpi: Int = 200,

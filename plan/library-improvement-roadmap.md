@@ -1,7 +1,10 @@
 # Roadmap Pengembangan KmpPrinter
 
-Status: 4 target aktif — Android, JVM, iOS, JS. Native desktop dan wasmJs
-sudah dihapus. Test hijau: **82 JVM, 64 Android, 81 JS (Chrome headless)**.
+Status: target aktif — Android, JVM, iOS, JS (IR), **WasmJS**. JSVG/AndroidSVG
+mendukung SVG; iOS SVG belum didukung. Catatan ini menggambarkan paket `:printer`
+tunggal era lama; pada repo aktual modulnya terpisah (`:printer:core`,
+`:printer:esc_pos`, `:printer:cpcl`, `:printer:starprnt`, `:printer:ui`,
+`:printer:umbrella`).
 
 ## Progress
 

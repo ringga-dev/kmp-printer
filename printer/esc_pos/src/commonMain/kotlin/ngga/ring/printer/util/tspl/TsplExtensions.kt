@@ -17,21 +17,21 @@ import ngga.ring.printer.util.tspl.TsplCommandBuilder
 /**
  * Prints a label using [TsplCommandBuilder] DSL via [KmpPrinter].
  */
-suspend fun KmpPrinter.printLabel(
+fun KmpPrinter.printLabel(
     config: PrinterConfig,
     widthMm: Double = 40.0,
     heightMm: Double = 30.0,
     block: TsplCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = flow {
     emit(PrintStatus.Processing)
-    val builder = TsplCommandBuilder(widthMm, heightMm)
+    val builder = TsplCommandBuilder(widthMm, heightMm, config.charsetName)
     builder.block()
     printRaw(config, builder.build()).collect { status ->
         emit(status)
     }
 }
 
-suspend fun KmpPrinter.printLabel(
+fun KmpPrinter.printLabel(
     device: PrinterDevice,
     widthMm: Double = 40.0,
     heightMm: Double = 30.0,
@@ -39,20 +39,20 @@ suspend fun KmpPrinter.printLabel(
     block: TsplCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = printLabel(device.toPrinterConfig(profile), widthMm, heightMm, block)
 
-suspend fun KmpPrinter.printLabel(
+fun KmpPrinter.printLabel(
     config: PrinterTransportConfig,
     widthMm: Double = 40.0,
     heightMm: Double = 30.0,
     block: TsplCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = printLabel(config.toPrinterConfig(), widthMm, heightMm, block)
 
-suspend fun PrinterSession.printLabel(
+fun PrinterSession.printLabel(
     widthMm: Double = 40.0,
     heightMm: Double = 30.0,
     block: TsplCommandBuilder.() -> Unit
 ): Flow<PrintStatus> = flow {
     emit(PrintStatus.Processing)
-    val builder = TsplCommandBuilder(widthMm, heightMm)
+    val builder = TsplCommandBuilder(widthMm, heightMm, config.charsetName)
     builder.block()
     printRaw(builder.build()).collect { status ->
         emit(status)

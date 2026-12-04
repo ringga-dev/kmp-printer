@@ -223,7 +223,8 @@ internal actual suspend fun webDecodeImageBytesToGrayscale(data: ByteArray, maxW
     var objectUrl: String? = null
     return try {
         val url: dynamic = window.asDynamic().URL
-        val blob: dynamic = js("new Blob([data])")
+        val mime = if (isSvgPayload(data)) "image/svg+xml" else ""
+        val blob: dynamic = js("new Blob([data], { type: mime })")
         objectUrl = url.createObjectURL(blob) as String
 
         val image = document.createElement("img") as HTMLImageElement
